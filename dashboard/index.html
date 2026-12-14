@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>taka-lab ダッシュボード</title>
+<title>勉強掲示板 ― 一級建築士 学科</title>
 <style>
   :root {
     color-scheme: dark;
@@ -15,10 +15,8 @@
     --text-primary: #eceae4;
     --text-secondary: #a09d96;
     --text-muted: #6e6b66;
-    /* 部品の3グループ（検証済みの並び順の先頭3色） */
-    --g-study: #338ced;
-    --g-cc: #e76624;
-    --g-jarvis: #00a888;
+    --blue: #338ced;
+    --teal: #00a888;
     --accent: #e76624;
     --accent-ink: #1a0d05;
     --good: #0aac23;
@@ -29,158 +27,29 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: var(--bg);
-    color: var(--text-primary);
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.45;
+    background: var(--bg); color: var(--text-primary);
+    font-family: var(--mono); font-size: 13px; line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
+  a { color: inherit; }
   .app {
-    height: 100vh;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr) auto;
-    gap: 10px;
-    padding: 12px 14px 0;
+    height: 100vh; display: grid; gap: 10px; padding: 12px 14px 10px;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
   }
 
   /* ---------- ヘッダー ---------- */
-  header {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 18px;
-    align-items: center;
-  }
-  .badge {
-    background: var(--accent);
-    color: var(--accent-ink);
-    padding: 8px 16px;
-    border-radius: 4px;
-    text-align: center;
-    line-height: 1.2;
-  }
-  .badge b { display: block; font-size: 20px; letter-spacing: .08em; }
-  .badge small { font-size: 11px; font-weight: 700; letter-spacing: .06em; }
-  .title b { font-size: 17px; letter-spacing: .06em; }
+  header { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
+  .badge { background: var(--accent); color: var(--accent-ink); padding: 8px 16px; border-radius: 4px; text-align: center; line-height: 1.2; }
+  .badge b { display: block; font-size: 19px; letter-spacing: .08em; }
+  .badge small { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; }
+  .title b { font-size: 17px; letter-spacing: .04em; }
   .title div { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
-  .stats { display: flex; gap: 26px; align-items: flex-end; }
+  .title a { color: var(--text-muted); }
+  .stats { display: flex; gap: 24px; align-items: flex-end; }
   .stat small { display: block; color: var(--text-muted); font-size: 10px; letter-spacing: .1em; }
   .stat b { font-size: 28px; line-height: 1.05; font-weight: 700; font-variant-numeric: tabular-nums; }
   .stat span { display: block; color: var(--text-secondary); font-size: 11px; }
   .stat.hot b { color: var(--accent); }
-
-  /* ---------- パネル ---------- */
-  .row { display: grid; gap: 10px; min-height: 0; }
-  .row-1 { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
-  .row-2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .panel {
-    position: relative;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .panel::before, .panel::after {
-    content: ""; position: absolute; width: 10px; height: 10px;
-    border-color: var(--line-2); border-style: solid; pointer-events: none;
-  }
-  .panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-color: var(--accent); }
-  .panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-  .ph {
-    display: flex; align-items: center; gap: 10px;
-    padding: 9px 12px; border-bottom: 1px solid var(--line);
-    white-space: nowrap;
-  }
-  .ph .no {
-    font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 3px;
-    background: var(--accent); color: var(--accent-ink);
-  }
-  .ph .name { font-weight: 700; letter-spacing: .06em; }
-  .ph .sub { color: var(--text-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
-  .ph .right { margin-left: auto; display: flex; gap: 12px; align-items: center; color: var(--text-secondary); font-size: 11px; }
-  .live { color: var(--good); font-weight: 700; font-size: 11px; letter-spacing: .06em; }
-  .live::before { content: "●"; margin-right: 5px; }
-  .pb { flex: 1; min-height: 0; padding: 10px 12px; position: relative; }
-
-  /* ---------- 01 マップ ---------- */
-  .map-wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 10px; height: 100%; }
-  .flist {
-    background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px;
-    padding: 8px 10px; overflow: auto; font-size: 12px;
-  }
-  .flist .grp { color: var(--text-muted); font-size: 10px; letter-spacing: .1em; margin: 6px 0 3px; }
-  .flist .grp:first-child { margin-top: 0; }
-  .fi {
-    display: grid; grid-template-columns: 9px 1fr auto; gap: 7px; align-items: center;
-    padding: 2px 4px; border-radius: 3px; cursor: default;
-  }
-  .fi i { width: 8px; height: 8px; border-radius: 50%; }
-  .fi .c { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .fi.on { background: #ffffff12; }
-  .map { position: relative; min-height: 0; }
-  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .map .lbl {
-    font-family: var(--mono); font-size: 11px; fill: var(--text-primary);
-    paint-order: stroke; stroke: var(--bg); stroke-width: 3px;
-  }
-  .map .tag { font-family: var(--mono); font-size: 10.5px; fill: var(--text-primary); }
-  .map-foot {
-    position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between;
-    color: var(--text-muted); font-size: 11px; pointer-events: none;
-  }
-  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--text-secondary); }
-  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
-
-  /* ---------- 02 試験 ---------- */
-  .exam { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 12px; height: 100%; }
-  .ring { position: relative; display: grid; place-items: center; min-height: 0; }
-  .ring svg { width: 100%; height: 100%; max-height: 100%; }
-  .ring .big { font-size: 46px; font-weight: 700; fill: var(--text-primary); font-family: var(--mono); }
-  .ring .cap { font-size: 12px; fill: var(--text-secondary); font-family: var(--mono); }
-  .tl { list-style: none; margin: 0; padding: 4px 0 0 0; position: relative; overflow: auto; }
-  .tl::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 1px; background: var(--line-2); }
-  .tl li { position: relative; padding: 0 0 12px 22px; }
-  .tl li::before {
-    content: ""; position: absolute; left: 1px; top: 4px; width: 9px; height: 9px; border-radius: 50%;
-    background: var(--panel); border: 2px solid var(--line-2);
-  }
-  .tl li.done::before { background: var(--good); border-color: var(--good); }
-  .tl li.now::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px #e7662433; }
-  .tl li.goal::before { border-color: var(--accent); }
-  .tl .d { color: var(--text-muted); font-size: 11px; }
-  .tl .t { font-size: 13px; }
-  .tl .n { color: var(--text-secondary); font-size: 11px; }
-  .note { color: var(--text-muted); font-size: 11px; }
-  .edit-btn {
-    background: none; border: 1px solid var(--line-2); color: var(--text-secondary);
-    font: inherit; font-size: 11px; padding: 1px 8px; border-radius: 3px; cursor: pointer;
-  }
-  .edit-btn:hover { color: var(--text-primary); border-color: var(--text-secondary); }
-
-  /* ---------- 03 科目 ---------- */
-  .stot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-  .stot div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 4px 7px; }
-  .stot div.main { border-color: var(--accent); }
-  .stot small { display: block; color: var(--text-muted); font-size: 10px; }
-  .stot b { font-size: 18px; font-variant-numeric: tabular-nums; }
-  .stot span { color: var(--text-muted); font-size: 11px; }
-  .stot em { display: block; font-style: normal; color: var(--warning); font-size: 10px; }
-  .subj { display: flex; flex-direction: column; gap: 8px; }
-  .sr { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: center; }
-  .sr .nm { font-size: 13px; }
-  .sr .nm small { color: var(--text-muted); font-size: 10px; margin-left: 4px; }
-  .sr .flag { display: block; font-size: 10px; color: var(--serious); }
-  .sr .sc { display: flex; gap: 10px; font-size: 11px; color: var(--text-secondary); margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .sr .sc b { color: var(--text-primary); font-size: 12px; }
-  .sr .sc .chk-tag { color: var(--warning); }
-  .bar { height: 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; position: relative; overflow: hidden; }
-  .bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--g-study); border-radius: 0 4px 4px 0; }
-  .bar > span.unsure { background: repeating-linear-gradient(135deg, var(--g-study) 0 6px, #338ced88 6px 12px); }
-
-  /* ---------- 04 テスト ---------- */
   .test-btn {
     display: inline-flex; flex-direction: column; justify-content: center; align-self: stretch;
     background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 700;
@@ -189,97 +58,137 @@
   .test-btn small { font-size: 11px; font-weight: 700; opacity: .8; }
   .test-btn:hover, .test-btn:focus-visible { filter: brightness(1.12); outline: 2px solid var(--text-primary); outline-offset: 2px; }
   .test-btn.off { background: var(--panel-2); color: var(--text-muted); border: 1px solid var(--line-2); pointer-events: none; }
-  .tcard { border: 1px solid var(--accent); border-radius: 4px; padding: 9px 11px; background: #e766240f; margin-bottom: 10px; }
-  .tcard .lb { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: .06em; }
-  .tcard .tt { font-size: 15px; font-weight: 700; margin: 2px 0; }
-  .tcard .mt { font-size: 11.5px; color: var(--text-secondary); }
-  .tbtns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .tbtns a {
-    color: var(--text-primary); text-decoration: none; font-size: 12.5px; padding: 5px 12px;
-    border: 1px solid var(--line-2); border-radius: 4px; background: var(--panel-2);
+
+  /* ---------- パネル ---------- */
+  .row { display: grid; gap: 10px; min-height: 0; }
+  .row-1 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .row-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); }
+  .panel {
+    position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
   }
-  .tbtns a.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
-  .tbtns a:hover { border-color: var(--text-primary); }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 10px; height: 10px; border-style: solid; pointer-events: none; }
+  .panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-color: var(--accent); }
+  .panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-color: var(--line-2); }
+  .ph { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .ph .no { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 3px; background: var(--accent); color: var(--accent-ink); }
+  .ph .name { font-weight: 700; letter-spacing: .04em; font-size: 14px; }
+  .ph .sub { color: var(--text-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  .ph .right { margin-left: auto; color: var(--text-secondary); font-size: 11px; display: flex; gap: 10px; align-items: center; }
+  .pb { flex: 1; min-height: 0; padding: 10px 12px; overflow: auto; }
+  .note { color: var(--text-muted); font-size: 11px; margin: 8px 0 0; }
+  .edit-btn { background: none; border: 1px solid var(--line-2); color: var(--text-secondary); font: inherit; font-size: 11px; padding: 1px 8px; border-radius: 3px; cursor: pointer; }
+  .edit-btn:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+  .k { color: var(--text-muted); font-size: 11px; }
+
+  /* ---------- 01 点数 ---------- */
+  table.sc { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .sc th { color: var(--text-muted); font-size: 10.5px; font-weight: 400; text-align: right; padding: 0 4px 4px; white-space: nowrap; }
+  .sc th:first-child, .sc td:first-child { text-align: left; }
+  .sc td { padding: 4px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  .sc td.nm small { color: var(--text-muted); font-size: 10px; margin-left: 3px; }
+  .sc td.nm .sub2 { display: block; color: var(--text-muted); font-size: 10px; }
+  .sc td.new { color: var(--text-primary); font-weight: 700; font-size: 14px; }
+  .sc td.old { color: var(--text-secondary); }
+  .sc .q { color: var(--warning); font-size: 10px; font-weight: 400; margin-left: 2px; }
+  .sc .up { color: var(--good); } .sc .down { color: var(--serious); } .sc .flat { color: var(--text-muted); }
+  .sc td.low { color: var(--serious); }
+  .sc tr.tot td { border-top: 1px solid var(--line-2); font-weight: 700; }
+  .gbar { height: 5px; background: var(--panel-2); border-radius: 3px; margin-top: 3px; position: relative; min-width: 60px; }
+  .gbar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 3px; }
+  .gbar i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--serious); }
+  .gbar em { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--good); }
+
+  /* ---------- 02 分析 ---------- */
+  .neck { margin: 0 0 7px; }
+  .neck b { display: inline-block; font-size: 11px; color: var(--accent-ink); background: var(--serious); padding: 0 6px; border-radius: 3px; margin-right: 6px; }
+  .neck.first b { background: var(--accent); }
+  .h3 { color: var(--text-muted); font-size: 10.5px; letter-spacing: .1em; margin: 10px 0 5px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .fix { display: grid; grid-template-columns: 22px 1fr; gap: 6px; margin-bottom: 6px; }
+  .fix .n { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; display: grid; place-items: center; font-size: 11px; }
+  .fix b { font-size: 12.5px; }
+  .fix div div { color: var(--text-secondary); font-size: 11.5px; }
+
+  /* ---------- 03 復習 ---------- */
+  .today { border: 1px solid var(--accent); background: #e766240f; border-radius: 4px; padding: 7px 10px; margin-bottom: 8px; }
+  .today .lb { font-size: 11px; color: var(--accent); font-weight: 700; }
+  .today .big { font-size: 16px; font-weight: 700; }
+  .today .mt { color: var(--text-secondary); font-size: 11.5px; }
+  .days { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; }
+  .days div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; font-size: 11.5px; }
+  .days .d { color: var(--text-muted); font-size: 10.5px; display: block; }
+  .light { color: var(--warning); font-size: 10px; margin-left: 4px; }
+  .rv { margin: 0 0 7px; padding-left: 9px; border-left: 3px solid var(--blue); }
+  .rv b { font-size: 12.5px; }
+  .rv div { color: var(--text-secondary); font-size: 11.5px; }
+
+  /* ---------- 04 予習 ---------- */
+  .lec { border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 4px; padding: 6px 9px; background: var(--panel-2); margin-bottom: 7px; }
+  .lec.next { border-color: var(--teal); }
+  .lec .d { color: var(--teal); font-size: 11px; font-weight: 700; }
+  .lec .t { font-size: 13.5px; font-weight: 700; }
+  .lec .r { color: var(--text-secondary); font-size: 11px; }
+  .lec .p { font-size: 12px; margin-top: 2px; }
+  .mid { border: 1px dashed var(--accent); border-radius: 4px; padding: 6px 9px; margin-bottom: 7px; font-size: 12px; }
+  .mid b { color: var(--accent); }
+
+  /* ---------- 05 テスト記録 ---------- */
+  .tlog { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; height: 100%; }
+  .tlog > div { min-height: 0; overflow: auto; }
+  details.rec { border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); margin-bottom: 7px; }
+  details.rec[open] { border-color: var(--line-2); }
+  details.rec summary { cursor: pointer; padding: 6px 10px; list-style: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+  details.rec summary::-webkit-details-marker { display: none; }
+  details.rec summary .d { color: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  details.rec summary .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.rec summary .nm small { color: var(--text-muted); font-weight: 400; margin-left: 6px; }
+  details.rec summary .s { color: var(--accent); font-weight: 700; white-space: nowrap; }
+  .recb { padding: 0 10px 8px 62px; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 3px 8px; font-size: 12px; }
+  .recb .lb { color: var(--text-muted); font-size: 11px; }
+  .recb .loc { color: var(--text-secondary); font-size: 11.5px; }
   .tlist { display: flex; flex-direction: column; font-size: 12px; }
-  .tr { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 2px; border-top: 1px solid var(--line); }
+  .tr { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 2px; border-top: 1px solid var(--line); }
   .tr .d { color: var(--text-muted); font-variant-numeric: tabular-nums; }
   .tr .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tr .nm small { color: var(--text-muted); margin-left: 6px; }
   .tr .ln { display: flex; gap: 6px; }
   .tr .ln a { color: var(--text-secondary); text-decoration: none; border: 1px solid var(--line-2); border-radius: 3px; padding: 1px 7px; font-size: 11px; }
   .tr .ln a:hover { color: var(--text-primary); border-color: var(--text-primary); }
+  .tr.pick .nm { color: var(--accent); font-weight: 700; }
   .tempty { color: var(--text-secondary); font-size: 12px; }
 
-  /* ---------- 05 JARVIS ---------- */
-  .code {
-    background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px;
-    padding: 8px 10px; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 10px;
-  }
-  .code .k { color: var(--g-jarvis); }
-  .code .h { color: var(--text-primary); }
-  .code .ln { color: var(--text-muted); display: inline-block; width: 18px; }
-  .chk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .chk li { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; }
-  .chk .box {
-    width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--line-2);
-    display: grid; place-items: center; font-size: 10px; line-height: 1;
-  }
-  .chk li.ok .box { background: var(--g-study); border-color: var(--g-study); color: #fff; }
-  .chk .st { font-size: 11px; color: var(--text-muted); }
-  .chk li.ok .st { color: var(--good); }
-
-  /* ---------- 06 おすすめ ---------- */
-  .recs { display: flex; flex-direction: column; gap: 7px; }
-  .rec { border: 1px solid var(--line); border-left: 3px solid var(--g-study); border-radius: 4px; padding: 6px 9px; background: var(--panel-2); }
-  .rec b { font-size: 12.5px; }
-  .rec .p { color: var(--text-muted); font-size: 10.5px; }
-  .rec .x { color: var(--text-secondary); font-size: 11px; }
-
-  /* ---------- フッター（流れる帯） ---------- */
-  .ticker { overflow: hidden; white-space: nowrap; border-top: 1px solid var(--line); color: var(--text-secondary); font-size: 11.5px; padding: 6px 0; }
-  .ticker .track { display: inline-block; animation: slide 90s linear infinite; }
-  .ticker span { margin-right: 22px; }
-  .ticker span.sep { color: var(--accent); }
-  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-  /* ---------- ツールチップ ---------- */
-  .tip {
-    position: fixed; z-index: 10; pointer-events: none; max-width: 320px;
-    background: #1d2128; border: 1px solid var(--line-2); border-radius: 4px;
-    padding: 7px 10px; font-size: 12px; box-shadow: 0 6px 20px #0008; display: none;
-  }
-  .tip b { display: block; margin-bottom: 2px; }
-  .tip .m { color: var(--text-secondary); font-size: 11px; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ticker .track { animation: none; }
-  }
   /* 画面が狭いとき（ノートPC・スマホ）は縦に並べる */
   @media (max-width: 1100px) {
-    .app { grid-template-rows: none; height: auto; }
-    header { grid-template-columns: 1fr; }
-    .stats { flex-wrap: wrap; gap: 16px; }
+    .app { height: auto; grid-template-rows: none; }
+    header { grid-template-columns: 1fr; gap: 10px; }
+    .stats { flex-wrap: wrap; gap: 14px 20px; }
     .row-1, .row-2 { grid-template-columns: 1fr; }
-    .panel { min-height: 320px; }
-    .map-wrap { grid-template-columns: 1fr; }
-    .map { min-height: 380px; }
-    .exam { grid-template-columns: 1fr; }
-    .ring { height: 240px; }
+    .pb { overflow: visible; }
+    .pb.clip { overflow: visible !important; }
+    .tlog { grid-template-columns: 1fr; height: auto; }
+    .tlog > div { overflow: visible; }
+  }
+  @media (max-width: 520px) {
+    .app { padding: 10px 8px; }
+    .recb { padding-left: 10px; grid-template-columns: 1fr; }
+    .recb .lb { margin-top: 4px; }
+    .sc th, .sc td { padding: 3px 2px; }
+    .sc td.new { font-size: 13px; }
+    .ph .sub { display: none; }
+    .stat b { font-size: 24px; }
   }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="badge"><b>TAKA-LAB</b><small>STUDY × CLAUDE CODE × JARVIS</small></div>
+    <div class="badge"><b>TAKA</b><small>STUDY BOARD</small></div>
     <div class="title">
-      <b>一級建築士 学科 ＋ 自分専用アシスタントの作業場</b>
-      <div>study · claude-code · jarvis ― 勉強の情報は 2026-12-14 時点</div>
+      <b>一級建築士 学科 ― 勉強掲示板</b>
+      <div id="updated">—</div>
     </div>
     <div class="stats">
       <a class="test-btn off" id="hdr-test" href="#">▶ 今日のテスト<small id="hdr-test-sub">一覧を読み込み中</small></a>
-      <div class="stat"><small>部品</small><b>19</b><span>Anthropic 公開</span></div>
-      <div class="stat"><small>ファイル</small><b>251</b><span>約 4.9MB</span></div>
       <div class="stat"><small>中間試験まで</small><b id="hdr-mid">—</b><span id="hdr-mid-date">日</span></div>
       <div class="stat hot"><small>学科試験まで</small><b id="hdr-days">—</b><span id="hdr-date">日</span></div>
       <div class="stat"><small>いま</small><b id="clock">--:--</b><span id="today">—</span></div>
@@ -287,555 +196,192 @@
   </header>
 
   <div class="row row-1">
-    <!-- 01 マップ -->
     <section class="panel">
-      <div class="ph">
-        <span class="no">01</span><span class="name">TAKA-LAB MAP</span>
-        <span class="sub">anthropic-parts の部品と中のファイル</span>
-        <span class="right">
-          <span class="legend">
-            <span><i style="background:var(--g-study)"></i>study</span>
-            <span><i style="background:var(--g-cc)"></i>claude-code</span>
-            <span><i style="background:var(--g-jarvis)"></i>jarvis</span>
-          </span>
-          <span class="live">ACTIVE</span>
-        </span>
-      </div>
-      <div class="pb">
-        <div class="map-wrap">
-          <div class="flist" id="flist"></div>
-          <div class="map" id="map">
-            <svg id="mapsvg" role="img" aria-label="taka-lab の部品マップ。中心が taka-lab、3つのグループの先に各部品、点はファイル"></svg>
-            <div class="map-foot"><span>点 1つ ＝ 部品の中のファイル 1つ</span><span id="map-meta"></span></div>
-          </div>
-        </div>
-      </div>
+      <div class="ph"><span class="no">01</span><span class="name">最近の点数</span><span class="sub">左が古い・右が新しい</span><span class="right" id="sc-right"></span></div>
+      <div class="pb"><table class="sc" id="sc"></table><p class="note" id="sc-note"></p></div>
     </section>
-
-    <!-- 02 試験 -->
     <section class="panel">
-      <div class="ph">
-        <span class="no">02</span><span class="name">EXAM COUNTDOWN</span>
-        <span class="sub">令和9年 一級建築士 学科</span>
-        <span class="right"><button class="edit-btn" id="exam-edit" type="button">日付を変える</button></span>
-      </div>
-      <div class="pb">
-        <div class="exam">
-          <div class="ring"><svg id="ring" viewBox="0 0 220 220" role="img" aria-label="学科試験までの残り日数"></svg></div>
-          <div style="display:flex;flex-direction:column;min-height:0">
-            <ul class="tl" id="tl"></ul>
-            <div class="note" id="exam-note"></div>
-          </div>
-        </div>
-      </div>
+      <div class="ph"><span class="no">02</span><span class="name">分析・ネック</span><span class="sub">どこで落とすか・何で補強するか</span></div>
+      <div class="pb"><div id="necks"></div><div class="h3">補強する順番</div><div id="fixes"></div></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><span class="no">03</span><span class="name">復習でやること</span><span class="sub">今日の分と、今見直すこと</span></div>
+      <div class="pb"><div id="today-box"></div><div class="h3">今見直すこと</div><div id="review"></div></div>
     </section>
   </div>
 
   <div class="row row-2">
-    <!-- 03 科目 -->
     <section class="panel">
-      <div class="ph">
-        <span class="no">03</span><span class="name">STUDY</span><span class="sub">科目別の点数と苦手</span>
-        <span class="right"><span id="subj-avg"></span></span>
-      </div>
-      <div class="pb" style="overflow:auto">
-        <div class="stot" id="stot"></div>
-        <div class="subj" id="subj"></div>
-        <p class="note" id="subj-note" style="margin:10px 0 0"></p>
-      </div>
+      <div class="ph"><span class="no">04</span><span class="name">次の予習のポイント</span><span class="sub">次の講義と押さえどころ</span>
+        <span class="right"><button class="edit-btn" id="exam-edit" type="button">試験日を変える</button></span></div>
+      <div class="pb"><div id="mid"></div><div id="lectures"></div><p class="note" id="howto"></p></div>
     </section>
-
-    <!-- 04 テスト -->
     <section class="panel">
-      <div class="ph">
-        <span class="no">04</span><span class="name">TESTS</span><span class="sub">押すと開く・印刷はテストの画面で</span>
-        <span class="right" id="t-count"></span>
-      </div>
-      <div class="pb" style="overflow:auto">
-        <div id="t-today"></div>
-        <div class="tlist" id="t-list"></div>
-      </div>
-    </section>
-
-    <!-- 05 JARVIS -->
-    <section class="panel">
-      <div class="ph">
-        <span class="no">05</span><span class="name">JARVIS</span><span class="sub">勉強用ジャービスの構想</span>
-        <span class="right" id="jv-count"></span>
-      </div>
-      <div class="pb">
-        <div class="code">
-          <div><span class="ln">1</span><span class="k">#</span> <span class="h">やりたいことメモ.md</span></div>
-          <div><span class="ln">2</span>動き方: <span class="h">出勤型</span>（頼んだときだけ動く）</div>
-          <div><span class="ln">3</span>場所: 自宅PC（Windows）</div>
-          <div><span class="ln">4</span>AI: きちんと動けば Claude に限らない</div>
+      <div class="ph"><span class="no">05</span><span class="name">テスト記録</span><span class="sub">押すと開く ・ 自分の答え・自信・正誤・解説の要点と置き場</span><span class="right" id="t-count"></span></div>
+      <div class="pb clip" style="overflow:hidden">
+        <div class="tlog">
+          <div id="records"></div>
+          <div><div class="k" style="margin-bottom:4px">テスト（押すと問題・解説が開きます。印刷はテストの画面で）</div><div class="tlist" id="t-list"></div></div>
         </div>
-        <ul class="chk" id="jv"></ul>
       </div>
-    </section>
-
-    <!-- 06 おすすめ -->
-    <section class="panel">
-      <div class="ph">
-        <span class="no">06</span><span class="name">START HERE</span><span class="sub">まずこの5つ</span>
-      </div>
-      <div class="pb" style="overflow:auto"><div class="recs" id="recs"></div></div>
     </section>
   </div>
-
-  <div class="ticker" aria-hidden="true"><div class="track" id="ticker"></div></div>
 </div>
-<div class="tip" id="tip"></div>
 
+<script src="board.js"></script>
 <script src="../tests/list.js"></script>
 <script>
-/* =========================================================
-   ここから下の「設定」を書き換えると表示が変わります
-   ========================================================= */
-
-// 学科試験の日。令和9年の正式な日程は未発表のため「7月の第4日曜」を仮に入れています。
-// 発表されたら "2027-07-25" の部分を書き換えるか、画面の「日付を変える」から直してください。
-const EXAM_DATE_DEFAULT = "2027-07-25";
-
-// 中間試験の日（上の「中間試験まで」の日数に使います）
-const MIDTERM_DATE = "2027-02-28";
-
-// 予定表（02 のパネル）
-//   date だけ … その日の予定。 date と end … その期間の予定（期間中は「いま」になります）
-const MILESTONES = [
-  { date: "2026-07-26", title: "令和8年 学科試験", note: "受験済み ・ 85点（本人採点。計画・環境は確認中）" },
-  { date: "2026-11-30", label: "2026年11月末", title: "日建学院 基礎講義", note: "スタート" },
-  { date: "2026-12-14", end: "2026-12-23", title: "法令集 線引き① 建築基準法", note: "317ページ" },
-  { date: "2026-12-24", end: "2026-12-31", title: "法令集 線引き② 関係法令", note: "372ページ" },
-  { date: "2026-12-26", end: "2027-01-04", title: "環境・設備 問1〜42 ／ 施工 問37〜63", note: "年末年始に" },
-  { date: "2027-01-01", label: "2027年1月", title: "本科・新テキスト開始", note: "ここから本番の講座" },
-  { date: MIDTERM_DATE, title: "中間試験", note: "第一目標：偏差値55 ・ 範囲 構造 問1〜73／法規 問1〜92／計画 問1〜60／環境 問1〜42／施工 問37〜63" },
-  { date: "EXAM",       title: "令和9年 学科試験", note: "ここで決める" },
-];
-
-// 科目（03 のパネル）
-//   max   … 満点
-//   r8    … 令和8年 本試験（本人採点）、m2 … 模擬②、m3 … 模擬③
-//   r8Unsure: true … 本試験の点が確認中（成績通知を待っている）
-//   flag  … 苦手のしるし（番号は優先順）
-const SUBJECTS = [
-  { id: "keikaku", name: "計画",      max: 20, r8: 9,  m2: 10, m3: 13, r8Unsure: true, flag: "苦手② 数値" },
-  { id: "kankyo",  name: "環境・設備", max: 20, r8: 11, m2: 11, m3: 8,  r8Unsure: true, flag: "苦手③ どっちがどっち" },
-  { id: "houki",   name: "法規",      max: 30, r8: 24, m2: 23, m3: 26, flag: "苦手④ 防火・避難" },
-  { id: "kouzou",  name: "構造",      max: 30, r8: 20, m2: 16, m3: 15, flag: "苦手① 力学" },
-  { id: "sekou",   name: "施工",      max: 25, r8: 21, m2: 20, m3: 20, flag: "" },
-];
-// 合計（03 のパネルの上の3つの枠）
-const TOTALS = [
-  { key: "r8", label: "本試験 R8", total: 85, note: "本人採点 ・ 計画・環境は確認中", main: true },
-  { key: "m2", label: "模擬②",     total: 80 },
-  { key: "m3", label: "模擬③",     total: 82 },
-];
-const SUBJ_NOTE = "棒は本試験 R8 の点（しま模様は確認中）。計画・環境の本試験の点は成績通知で確認中で、正答で数え直すと 計画10・環境12 の可能性があります。苦手の順：①力学 ②計画の数値 ③環境の「どっちがどっち」 ④法規の防火・避難";
-
-// JARVIS 構想の進み具合（05 のパネル）。done: true で済みになります
-const JARVIS_STEPS = [
-  { text: "やりたいことをメモにまとめる", done: true },
-  { text: "Anthropic の公開部品を集める", done: true },
-  { text: "ダッシュボードを作る",         done: true },
-  { text: "勉強資料・テストづくりを任せる", done: false },
-  { text: "勉強の進み具合を管理させる",   done: false },
-];
-
-/* ========== ここから下はデータ（2026-11-28 時点の taka-lab の中身） ========== */
-const GROUPS = {
-  study:  { label: "study",       color: "var(--g-study)",  hex: "#338ced", desc: "一級建築士の勉強に使える部品" },
-  cc:     { label: "claude-code", color: "var(--g-cc)",     hex: "#e76624", desc: "Claude Code を使いこなす部品" },
-  jarvis: { label: "jarvis",      color: "var(--g-jarvis)", hex: "#00a888", desc: "自分専用アシスタントを作る部品" },
-};
-const PARTS = [
-  { g: "study",  name: "learning-output-style",    short: "learning-style", files: 5,  kb: 48,   desc: "学習モード。要所で手を止めて考えさせる" },
-  { g: "study",  name: "explanatory-output-style", short: "explanatory-style", files: 5,  kb: 44,   desc: "解説モード。なぜそうなるかを補足" },
-  { g: "study",  name: "playground",               files: 10, kb: 80,   desc: "1ファイルで動く図解ページを作る" },
-  { g: "study",  name: "pdf-skill",                files: 12, kb: 96,   desc: "PDF の作成・結合・分割・文字抽出" },
-  { g: "cc",     name: "skill-creator",            files: 21, kb: 304,  desc: "自分用スキルを作って効き目を測る" },
-  { g: "cc",     name: "claude-md-management",     files: 10, kb: 1136, desc: "CLAUDE.md の点検と追記" },
-  { g: "cc",     name: "claude-code-setup",        files: 10, kb: 636,  desc: "入れると便利なものを提案" },
-  { g: "cc",     name: "hookify",                  files: 25, kb: 176,  desc: "会話から自動ルール（フック）を作る" },
-  { g: "cc",     name: "example-plugin",           files: 7,  kb: 60,   desc: "全部入りの見本プラグイン" },
-  { g: "cc",     name: "commit-commands",          files: 6,  kb: 48,   desc: "コミット・PR 作成を1コマンドに" },
-  { g: "jarvis", name: "agent-sdk-cookbook",       files: 36, kb: 1204, desc: "参謀エージェントの教材（JARVIS の土台）" },
-  { g: "jarvis", name: "memory",                   files: 12, kb: 152,  desc: "会話をまたいで覚える仕組み" },
-  { g: "jarvis", name: "agent-sdk-python-examples", short: "sdk-python-examples", files: 24, kb: 200,  desc: "Python 版 Agent SDK の短い見本集" },
-  { g: "jarvis", name: "minimal-agent-loop",       files: 19, kb: 156,  desc: "API だけの最小エージェント" },
-  { g: "jarvis", name: "mcp-builder",              files: 11, kb: 196,  desc: "JARVIS に道具を足す作り方" },
-  { g: "jarvis", name: "agent-sdk-dev",            files: 6,  kb: 64,   desc: "Agent SDK アプリの雛形と点検" },
-  { g: "jarvis", name: "channels/telegram",        files: 11, kb: 140,  desc: "スマホの Telegram から話しかける" },
-  { g: "jarvis", name: "channels/discord",         files: 11, kb: 144,  desc: "スマホの Discord から話しかける" },
-  { g: "jarvis", name: "channels/fakechat",        files: 8,  kb: 72,   desc: "ブラウザで試せるチャット画面" },
-];
-const RECS = [
-  { g: "jarvis", name: "参謀エージェントの教材", path: "jarvis/agent-sdk-cookbook", text: "JARVIS 作りの土台。記憶・サブエージェント・フックを一通り" },
-  { g: "study",  name: "学習モード",             path: "study/learning-output-style", text: "答えを全部書かず「ここは自分で」と問いを返す。力学の途中式向き" },
-  { g: "study",  name: "HTML 図解ツール",        path: "study/playground", text: "スライダーで動く曲げモーメント図などを作る" },
-  { g: "cc",     name: "スキル作成キット",       path: "claude-code/skill-creator", text: "「一問一答ドリルを A4 で」などの自分用スキル" },
-  { g: "cc",     name: "フック作成",             path: "claude-code/hookify", text: "「毎回これをする」を会話からルール化" },
-];
-
-/* ========== 表示処理 ========== */
+/* 中身は board.js（掲示板）と ../tests/list.js（テスト一覧）にあります。ここは表示だけです。 */
+const B = window.TAKA_BOARD || {};
 const $ = (id) => document.getElementById(id);
-const SVGNS = "http://www.w3.org/2000/svg";
-const el = (tag, attrs = {}, parent) => {
-  const n = document.createElementNS(SVGNS, tag);
-  for (const k in attrs) n.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(n);
-  return n;
-};
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = {
   get(k) { try { return localStorage.getItem("taka-lab:" + k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem("taka-lab:" + k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem("taka-lab:" + k); } catch (e) {} },
 };
-const tip = $("tip");
-function showTip(e, html) {
-  tip.innerHTML = html; tip.style.display = "block";
-  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
-  const y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
-  tip.style.left = x + "px"; tip.style.top = y + "px";
-}
-const hideTip = () => { tip.style.display = "none"; };
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-// 決まった並びの乱数（毎回同じ配置にするため）
-function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-
-/* ---- 時計 ---- */
+const DAY = 86400000;
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
+function dayStart(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function today0() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function md(s) { const d = dayStart(s); return `${d.getMonth() + 1}/${d.getDate()}`; }
+function mdw(s) { const d = dayStart(s); return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; }
+const daysTo = (s) => Math.round((dayStart(s) - today0()) / DAY);
+
+/* ---- 時計・ヘッダー ---- */
 function tick() {
   const d = new Date();
   $("clock").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   $("today").textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`;
 }
-
-/* ---- 試験 ---- */
-function examDate() { return store.get("exam-date") || EXAM_DATE_DEFAULT; }
-function dayStart(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
-function today0() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
-const DAY = 86400000;
-
-function drawExam() {
-  const ex = dayStart(examDate());
-  const t = today0();
-  const left = Math.round((ex - t) / DAY);
-  const start = dayStart(MILESTONES[0].date);
-  const total = Math.max(1, Math.round((ex - start) / DAY));
-  const done = Math.min(1, Math.max(0, (t - start) / DAY / total));
-  const isDefault = !store.get("exam-date");
-
+function examDate() { return store.get("exam-date") || B.examDate || "2027-07-25"; }
+function drawHeader() {
+  const left = daysTo(examDate()), ex = dayStart(examDate()), isDefault = !store.get("exam-date");
   $("hdr-days").textContent = left >= 0 ? left : "済";
   $("hdr-date").textContent = left >= 0 ? `日（${ex.getMonth() + 1}/${ex.getDate()}${isDefault ? " 仮" : ""}）` : "試験日を過ぎました";
-
-  const svg = $("ring"); svg.innerHTML = "";
-  const cx = 110, cy = 110, r = 88, ticks = 72;
-  // 目盛り（前回の試験から今回の試験までを72分割。過ぎた分が点灯）
-  for (let i = 0; i < ticks; i++) {
-    const a = (i / ticks) * Math.PI * 2 - Math.PI / 2;
-    const on = i / ticks < done;
-    const r1 = r - 8, r2 = r + (i % 6 === 0 ? 6 : 2);
-    el("line", {
-      x1: cx + Math.cos(a) * r1, y1: cy + Math.sin(a) * r1,
-      x2: cx + Math.cos(a) * r2, y2: cy + Math.sin(a) * r2,
-      stroke: on ? "#e76624" : "#333a44", "stroke-width": 2.2, "stroke-linecap": "round",
-    }, svg);
+  if (B.midterm) {
+    const ml = daysTo(B.midterm.date);
+    $("hdr-mid").textContent = ml >= 0 ? ml : "済";
+    $("hdr-mid-date").textContent = ml >= 0 ? `日（${md(B.midterm.date)} ${B.midterm.goal}）` : "中間試験は済みました";
   }
-  // いまの位置
-  const a = done * Math.PI * 2 - Math.PI / 2;
-  el("circle", { cx: cx + Math.cos(a) * (r - 1), cy: cy + Math.sin(a) * (r - 1), r: 5, fill: "#eceae4", stroke: "#12151a", "stroke-width": 2 }, svg);
-  const big = el("text", { x: cx, y: cy + 8, "text-anchor": "middle", class: "big" }, svg);
-  big.textContent = left >= 0 ? left : "済";
-  const cap = el("text", { x: cx, y: cy + 32, "text-anchor": "middle", class: "cap" }, svg);
-  cap.textContent = left >= 0 ? "日 あと" : "";
-  const cap2 = el("text", { x: cx, y: cy - 34, "text-anchor": "middle", class: "cap" }, svg);
-  cap2.textContent = `前回から ${Math.round(done * 100)}% 経過`;
-
-  // 中間試験までの日数（ヘッダー）
-  const mid = dayStart(MIDTERM_DATE);
-  const midLeft = Math.round((mid - t) / DAY);
-  $("hdr-mid").textContent = midLeft >= 0 ? midLeft : "済";
-  $("hdr-mid-date").textContent = midLeft >= 0 ? `日（${mid.getMonth() + 1}/${mid.getDate()} 偏差値55）` : "中間試験は済みました";
-
-  // 予定表
-  const ul = $("tl"); ul.innerHTML = "";
-  // 期間の予定で、今日がその中にあるものは「いま」。無ければ次の予定を「いま」にする
-  const inRange = (m) => m.end && dayStart(m.date) <= t && t <= dayStart(m.end);
-  let nowMarked = MILESTONES.some(inRange);
-  MILESTONES.forEach((m) => {
-    const ds = m.date === "EXAM" ? examDate() : m.date;
-    const d = dayStart(ds);
-    const endD = m.end ? dayStart(m.end) : null;
-    const li = document.createElement("li");
-    const past = endD ? endD < t : d <= t;
-    if (m.date === "EXAM") li.className = "goal";
-    else if (inRange(m)) li.className = "now";
-    else if (past) li.className = "done";
-    if (!past && !nowMarked && m.date !== "EXAM") { li.className = "now"; nowMarked = true; }
-    const days = Math.round((d - t) / DAY);
-    let when;
-    if (endD) {
-      const endDays = Math.round((endD - t) / DAY);
-      const rel = days > 0 ? `あと ${days} 日で開始` : endDays > 0 ? `実施中 ・ 終わりまで ${endDays} 日` : endDays === 0 ? "実施中 ・ 今日まで" : "済";
-      when = `${d.getMonth() + 1}/${d.getDate()}〜${endD.getMonth() + 1}/${endD.getDate()} ・ ${rel}`;
-    } else {
-      const rel = days === 0 ? "今日" : days > 0 ? `あと ${days} 日` : `${-days} 日前`;
-      when = m.label ? m.label : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ・ ${rel}`;
-    }
-    li.innerHTML = `<div class="d">${when}</div>
-      <div class="t">${esc(m.title)}</div><div class="n">${esc(m.note)}${m.date === "EXAM" && isDefault ? "（日付は仮）" : ""}</div>`;
-    ul.appendChild(li);
-  });
-  $("exam-note").textContent = isDefault
-    ? "※ 令和9年の試験日は未発表のため、7月の第4日曜を仮に入れています。"
-    : "※ 試験日はこのパソコンで設定した日付です。";
+  // 部品マップは taka-lab をパソコンに保存したときだけ（見せる用のページには入れていません）
+  const lab = location.protocol === "file:" ? ` ・ <a href="lab.html">部品マップ・JARVIS</a>` : "";
+  $("updated").innerHTML = `更新 ${esc(B.updated || "—")} ・ ${esc(B.updatedBy || "")}${lab}`;
 }
 $("exam-edit").addEventListener("click", () => {
-  const v = prompt("学科試験の日を入れてください（例: 2027-07-25）\n空にすると仮の日付に戻ります。", examDate());
+  const v = prompt("学科試験の日を入れてください（例: 2027-07-25）\n空にすると元の日付に戻ります。", examDate());
   if (v === null) return;
   const s = v.trim();
-  if (s === "") { try { localStorage.removeItem("taka-lab:exam-date"); } catch (e) {} drawExam(); return; }
+  if (s === "") { store.del("exam-date"); drawHeader(); return; }
   if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(s) || isNaN(dayStart(s))) { alert("2027-07-25 の形で入れてください。"); return; }
-  store.set("exam-date", s); drawExam();
+  store.set("exam-date", s); drawHeader();
 });
 
-/* ---- 科目 ---- */
-function drawSubjects() {
-  const maxTotal = SUBJECTS.reduce((a, s) => a + s.max, 0);
-  $("stot").innerHTML = TOTALS.map((x) => `<div class="${x.main ? "main" : ""}">
-      <small>${esc(x.label)}</small><b>${x.total}</b><span> / ${maxTotal}</span>${x.note ? `<em>${esc(x.note)}</em>` : ""}</div>`).join("");
-  const box = $("subj"); box.innerHTML = "";
-  SUBJECTS.forEach((s) => {
-    const row = document.createElement("div"); row.className = "sr";
-    const pct = Math.round((s.r8 / s.max) * 100);
-    const r8 = `${s.r8}${s.r8Unsure ? `<span class="chk-tag">（確認中）</span>` : ""}`;
-    row.innerHTML = `<div class="nm">${esc(s.name)}<small>/${s.max}</small>${s.flag ? `<span class="flag">▲ ${esc(s.flag)}</span>` : ""}</div>
-      <div>
-        <div class="bar" title="本試験 R8：${s.r8} / ${s.max} 点"><span class="${s.r8Unsure ? "unsure" : ""}" style="width:${pct}%"></span></div>
-        <div class="sc"><span>本試 <b>${r8}</b></span><span>模② <b>${s.m2}</b></span><span>模③ <b>${s.m3}</b></span></div>
-      </div>`;
-    box.appendChild(row);
+/* ---- 01 最近の点数 ---- */
+function drawScores() {
+  const ex = B.exams || [], subj = B.subjects || [], tot = B.totals || {};
+  if (!ex.length) return;
+  const lastE = ex[ex.length - 1], last = lastE.key, prev = ex.length > 1 ? ex[ex.length - 2].key : null;
+  const diff = (a, b) => { if (a == null || b == null) return "—"; const d = a - b; return d > 0 ? `<span class="up">+${d}</span>` : d < 0 ? `<span class="down">${d}</span>` : `<span class="flat">±0</span>`; };
+  let h = `<tr><th>科目</th>${ex.map((e) => `<th>${esc(e.label)}</th>`).join("")}<th>前回比</th><th>目標</th><th>基準点</th></tr>`;
+  subj.forEach((s) => {
+    const cells = ex.map((e) => {
+      const v = s[e.key], q = s[e.key + "Note"];
+      const low = s.base != null && v != null && v < s.base ? " low" : "";
+      return `<td class="${e.key === last ? "new" : "old"}${low}">${v ?? "—"}${q ? `<span class="q">(${esc(q)})</span>` : ""}</td>`;
+    }).join("");
+    const pv = s[last], pct = Math.min(100, ((pv || 0) / s.max) * 100);
+    const bar = `<div class="gbar" title="${esc(lastE.label)} ${pv} ／ 目標 ${s.goal} ／ 基準 ${s.base}（満点 ${s.max}）"><span style="width:${pct}%"></span>${s.base != null ? `<i style="left:${(s.base / s.max) * 100}%"></i>` : ""}${s.goal != null ? `<em style="left:${(s.goal / s.max) * 100}%"></em>` : ""}</div>`;
+    h += `<tr><td class="nm">${esc(s.name)}<small>/${s.max}</small>${s.sub ? `<span class="sub2">${esc(s.sub)}</span>` : ""}${bar}</td>${cells}<td>${diff(pv, prev ? s[prev] : null)}</td><td>${s.goal ?? "—"}</td><td>${s.base ?? "—"}</td></tr>`;
   });
-  $("subj-avg").textContent = `満点 ${maxTotal}`;
-  $("subj-note").textContent = SUBJ_NOTE;
+  const maxTotal = subj.reduce((a, s) => a + s.max, 0);
+  h += `<tr class="tot"><td>合計<small style="color:var(--text-muted);font-weight:400">/${maxTotal}</small></td>${ex.map((e) => `<td class="${e.key === last ? "new" : "old"}${tot.base != null && tot[e.key] < tot.base ? " low" : ""}">${tot[e.key] ?? "—"}</td>`).join("")}<td>${diff(tot[last], prev ? tot[prev] : null)}</td><td>${tot.goal ?? "—"}</td><td>${tot.base ?? "—"}</td></tr>`;
+  $("sc").innerHTML = h;
+  $("sc-note").textContent = (B.scoreNote || "") + " 棒：青＝いちばん新しい点、赤線＝基準点、緑線＝目標。赤い数字は基準点より下。";
+  $("sc-right").textContent = lastE.note ? `${lastE.label}は${lastE.note}` : "";
 }
 
-/* ---- テスト ---- */
-// テストの一覧は ../tests/list.js（taka-lab を丸ごと保存したときだけ読める）
+/* ---- 02 分析・ネック ---- */
+function drawAnalysis() {
+  $("necks").innerHTML = (B.necks || []).map((n, i) => `<p class="neck${i === 0 ? " first" : ""}"><b>${esc(n.tag)}</b>${esc(n.text)}</p>`).join("");
+  $("fixes").innerHTML = (B.fixes || []).map((f) => `<div class="fix"><span class="n">${esc(f.no)}</span><div><b>${esc(f.name)}</b><div>${esc(f.how)}</div></div></div>`).join("");
+}
+
+/* ---- 03 復習 ---- */
+function drawReview() {
+  const t = ymd(today0()), daily = B.daily || [];
+  const i = daily.findIndex((x) => x.d >= t);
+  const lightTag = (x) => (x.light ? `<span class="light">少なめの日</span>` : "");
+  let h = "";
+  if (i >= 0) {
+    const x = daily[i], isToday = x.d === t;
+    h += `<div class="today"><div class="lb">${isToday ? "今日の分" : "次の分"} ・ ${mdw(x.d)}${lightTag(x)}</div>
+      <div class="big">${x.line && x.line !== "—" ? `線引き ${esc(x.line)}` : ""}${x.q ? `${x.line && x.line !== "—" ? " ／ " : ""}問題集 ${esc(x.q)}` : ""}</div>
+      <div class="mt">${x.sum ? `終わると ${esc(x.sum)}` : ""}${x.note ? ` ・ ${esc(x.note)}` : ""}</div></div>`;
+    const nx = daily.slice(i + 1, i + 3);
+    if (nx.length) h += `<div class="days">${nx.map((y) => `<div><span class="d">${mdw(y.d)}${lightTag(y)}</span>${y.line && y.line !== "—" ? esc(y.line) : ""}${y.q ? `${y.line && y.line !== "—" ? " ・ " : ""}${esc(y.q)}` : ""}</div>`).join("")}</div>`;
+    if (B.dailyNote) h += `<p class="note" style="margin-top:2px">${esc(B.dailyNote)}</p>`;
+  } else {
+    h += `<p class="tempty">日割りの予定はここまでです。</p>`;
+  }
+  $("today-box").innerHTML = h;
+  $("review").innerHTML = (B.review || []).map((r) => `<div class="rv"><b>${esc(r.name)}</b><div>${esc(r.text)}</div></div>`).join("");
+}
+
+/* ---- 04 予習 ---- */
+function drawNext() {
+  const t = ymd(today0());
+  if (B.midterm) {
+    const ml = daysTo(B.midterm.date);
+    $("mid").innerHTML = ml >= 0 ? `<div class="mid"><b>中間試験 ${mdw(B.midterm.date)} ・ あと ${ml} 日</b> ・ 目標 ${esc(B.midterm.goal)}<br><span class="k">${esc(B.midterm.time)}</span></div>` : "";
+  }
+  const up = (B.lectures || []).filter((l) => l.date >= t).slice(0, 3);
+  $("lectures").innerHTML = up.length ? up.map((l, i) => `<div class="lec${i === 0 ? " next" : ""}">
+      <div class="d">${mdw(l.date)} ・ あと ${daysTo(l.date)} 日 ・ ${esc(l.subject)}</div>
+      <div class="t">${esc(l.title)}</div><div class="r">${esc(l.range)}</div><div class="p">▶ ${esc(l.point)}</div></div>`).join("")
+    : `<p class="tempty">次の講義の予定はまだ入っていません。</p>`;
+  $("howto").textContent = B.howToSolve || "";
+}
+
+/* ---- 05 テスト記録 ---- */
 const TEST_DIR = "../tests/";
-function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-function md(s) { const [, m, d] = s.split("-").map(Number); return `${m}/${d}`; }
-function testLinks(t, mainCls) {
-  let h = `<a class="${mainCls || ""}" href="${encodeURI(TEST_DIR + t.problem)}">問題を開く</a>`;
-  if (t.answer) h += `<a href="${encodeURI(TEST_DIR + t.answer)}">解説を開く</a>`;
-  return h;
+function drawRecords() {
+  const rs = B.records || [];
+  const row = (lb, v, cls) => (v ? `<span class="lb">${lb}</span><span class="${cls || ""}">${esc(v)}</span>` : "");
+  $("records").innerHTML = rs.length ? rs.map((r, i) => `<details class="rec"${i === 0 ? " open" : ""}>
+      <summary><span class="d">${md(r.date)}</span><span class="nm">${esc(r.name)}<small>${esc(r.subject)}</small></span><span class="s">${esc(r.score)}</span></summary>
+      <div class="recb">${row("自分の答え・自信", r.self)}${row("正誤", r.result)}${row("デュエットの要点", r.duet)}${row("デュエットの解説", r.duetFile, "loc")}${row("日建の解説", r.nikken, "loc")}</div>
+    </details>`).join("") : `<p class="tempty">まだ記録がありません。</p>`;
 }
 function drawTests() {
   const list = Array.isArray(window.TAKA_TESTS) ? window.TAKA_TESTS.filter((t) => t && t.date && t.problem) : [];
   const btn = $("hdr-test"), sub = $("hdr-test-sub");
+  $("t-count").textContent = `記録 ${(B.records || []).length} ・ テスト ${list.length}`;
   if (!list.length) {
     sub.textContent = "テストが見つかりません";
-    $("t-today").innerHTML = `<p class="tempty">テストの一覧が見つかりません。taka-lab を丸ごとパソコンに保存して、その中の dashboard/index.html を開くと出てきます。</p>`;
+    $("t-list").innerHTML = `<p class="tempty">テストの一覧が見つかりません。taka-lab を丸ごと保存して、その中の dashboard/index.html を開くと出てきます。</p>`;
     return;
   }
   const sorted = [...list].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const todayStr = ymd(new Date());
-  const todays = sorted.filter((t) => t.date === todayStr);
-  const pick = todays[0] || sorted.find((t) => t.date <= todayStr) || sorted[sorted.length - 1];
-  const isToday = pick.date === todayStr;
-
+  const t = ymd(new Date());
+  const todays = sorted.filter((x) => x.date === t);
+  const pick = todays[0] || sorted.find((x) => x.date <= t) || sorted[sorted.length - 1];
   btn.classList.remove("off");
   btn.href = encodeURI(TEST_DIR + pick.problem);
-  sub.textContent = isToday ? pick.title : `今日の分は無し → 最新（${md(pick.date)}）`;
-
-  $("t-today").innerHTML = `<div class="tcard">
-      <div class="lb">${isToday ? "今日のテスト" : "最新のテスト"}</div>
-      <div class="tt">${esc(pick.title)}</div>
-      <div class="mt">${md(pick.date)} ・ ${esc(pick.subject || "")}${pick.note ? " ・ " + esc(pick.note) : ""}</div>
-      <div class="tbtns">${testLinks(pick, "main")}</div>
-    </div>${todays.length > 1 ? `<p class="tempty">今日はほかに ${todays.length - 1} つあります（下の一覧）</p>` : ""}`;
-
-  $("t-list").innerHTML = sorted.filter((t) => t !== pick).map((t) => `<div class="tr">
-      <span class="d">${md(t.date)}</span>
-      <span class="nm" title="${esc(t.note || "")}">${esc(t.title)}<small>${esc(t.subject || "")}</small></span>
-      <span class="ln">${testLinks(t).replace(/問題を開く/, "問題").replace(/解説を開く/, "解説")}</span>
+  sub.textContent = pick.date === t ? pick.title : `今日の分は無し → 最新（${md(pick.date)}）`;
+  $("t-list").innerHTML = sorted.map((x) => `<div class="tr${x === pick ? " pick" : ""}">
+      <span class="d">${md(x.date)}</span>
+      <span class="nm" title="${esc(x.note || "")}">${esc(x.title)}<small>${esc(x.subject || "")}</small></span>
+      <span class="ln"><a href="${encodeURI(TEST_DIR + x.problem)}">問題</a>${x.answer ? `<a href="${encodeURI(TEST_DIR + x.answer)}">解説</a>` : ""}</span>
     </div>`).join("");
-  $("t-count").textContent = `${sorted.length} 件`;
-}
-const partTip = (p) => `<b>${esc(p.name)}</b>${esc(p.desc)}<div class="m">${GROUPS[p.g].label} ・ ${p.files} ファイル ・ ${p.kb >= 1000 ? (p.kb / 1024).toFixed(1) + "MB" : p.kb + "KB"}</div>`;
-
-/* ---- JARVIS ---- */
-function drawJarvis() {
-  const ul = $("jv"); ul.innerHTML = "";
-  JARVIS_STEPS.forEach((s) => {
-    const li = document.createElement("li"); if (s.done) li.className = "ok";
-    li.innerHTML = `<span class="box">${s.done ? "✓" : ""}</span><span>${esc(s.text)}</span><span class="st">${s.done ? "済" : "これから"}</span>`;
-    ul.appendChild(li);
-  });
-  const n = JARVIS_STEPS.filter((s) => s.done).length;
-  $("jv-count").textContent = `${n}/${JARVIS_STEPS.length}`;
-}
-
-/* ---- おすすめ ---- */
-function drawRecs() {
-  $("recs").innerHTML = RECS.map((r, i) => `<div class="rec" style="border-left-color:${GROUPS[r.g].color}">
-    <b>${i + 1}. ${esc(r.name)}</b><div class="p">${esc(r.path)}</div><div class="x">${esc(r.text)}</div></div>`).join("");
-}
-
-/* ---- フォルダ一覧 ---- */
-function drawList() {
-  const box = $("flist"); box.innerHTML = "";
-  Object.keys(GROUPS).forEach((gk) => {
-    const g = GROUPS[gk];
-    const h = document.createElement("div"); h.className = "grp"; h.textContent = g.label + "/"; box.appendChild(h);
-    PARTS.filter((p) => p.g === gk).forEach((p) => {
-      const d = document.createElement("div"); d.className = "fi"; d.dataset.name = p.name;
-      d.innerHTML = `<i style="background:${g.color}"></i><span>${esc(p.name)}</span><span class="c">${p.files}</span>`;
-      d.addEventListener("mouseenter", () => highlight(p.name));
-      d.addEventListener("mouseleave", () => highlight(null));
-      box.appendChild(d);
-    });
-  });
-}
-
-/* ---- マップ ---- */
-let mapNodes = {};
-function drawMap() {
-  const wrap = $("map"), svg = $("mapsvg");
-  const W = wrap.clientWidth, H = wrap.clientHeight - 16;
-  if (W < 50 || H < 50) return;
-  svg.innerHTML = ""; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  mapNodes = {};
-  const rand = rng(28);
-  const cx = W / 2, cy = H / 2;
-  const rx = Math.max(120, W / 2 - 175), ry = H / 2 - 40;
-
-  // うっすら格子
-  const grid = el("g", {}, svg);
-  for (let x = 0; x < W; x += 40) el("line", { x1: x, y1: 0, x2: x, y2: H, stroke: "#171a20", "stroke-width": 1 }, grid);
-  for (let y = 0; y < H; y += 40) el("line", { x1: 0, y1: y, x2: W, y2: y, stroke: "#171a20", "stroke-width": 1 }, grid);
-
-  const edges = el("g", {}, svg), dots = el("g", {}, svg), nodes = el("g", {}, svg), labels = el("g", {}, svg);
-  const signals = [];
-  let fileCount = 0;
-
-  // 部品を中心のまわりの楕円に並べる（study を上、jarvis を右〜下、claude-code を左）
-  const order = ["study", "jarvis", "cc"];
-  const slots = PARTS.length + order.length;            // グループの間に1つずつ空きを入れる
-  const step = (Math.PI * 2) / slots;
-  const nStudy = PARTS.filter((p) => p.g === "study").length;
-  let slot = 0;
-  const a0 = -Math.PI / 2 - ((nStudy - 1) / 2) * step;
-
-  order.forEach((gk) => {
-    const g = GROUPS[gk];
-    const parts = PARTS.filter((p) => p.g === gk);
-    const angles = parts.map((_, i) => a0 + (slot + i) * step);
-    slot += parts.length + 1;
-    const am = angles.reduce((a, b) => a + b, 0) / angles.length;
-    const hx = cx + Math.cos(am) * rx * 0.42, hy = cy + Math.sin(am) * ry * 0.42;
-    el("line", { x1: cx, y1: cy, x2: hx, y2: hy, stroke: g.hex, "stroke-opacity": 0.55, "stroke-width": 1.5 }, edges);
-    signals.push({ x1: cx, y1: cy, x2: hx, y2: hy, color: g.hex });
-
-    parts.forEach((p, i) => {
-      const a = angles[i];
-      const side = Math.abs(Math.cos(a)) > 0.6;         // 左右の端にある部品
-      const f = side ? 1 : (i % 2 === 0 ? 1 : 0.8);      // 上下は1つおきに内側へずらしてラベルの重なりを防ぐ
-      const px = cx + Math.cos(a) * rx * f, py = cy + Math.sin(a) * ry * f;
-      el("line", { x1: hx, y1: hy, x2: px, y2: py, stroke: g.hex, "stroke-opacity": 0.35, "stroke-width": 1 }, edges);
-      signals.push({ x1: hx, y1: hy, x2: px, y2: py, color: g.hex });
-      // ファイルの点
-      const cloud = el("g", { "data-name": p.name }, dots);
-      const spread = 8 + Math.sqrt(p.files) * 4.2;
-      for (let k = 0; k < p.files; k++) {
-        const ra = rand() * Math.PI * 2, rr = 7 + Math.sqrt(rand()) * spread;
-        const dx = px + Math.cos(ra) * rr, dy = py + Math.sin(ra) * rr * 0.75;
-        el("line", { x1: px, y1: py, x2: dx, y2: dy, stroke: g.hex, "stroke-opacity": 0.14, "stroke-width": 1 }, cloud);
-        el("circle", { cx: dx, cy: dy, r: 1.5 + rand() * 2.2, fill: g.hex, "fill-opacity": 0.5 + rand() * 0.45 }, cloud);
-        fileCount++;
-      }
-      const size = 5 + Math.sqrt(p.files) * 1.2;
-      const node = el("circle", { cx: px, cy: py, r: size, fill: "#12151a", stroke: g.hex, "stroke-width": 2 }, nodes);
-      el("circle", { cx: px, cy: py, r: size * 0.45, fill: g.hex, "pointer-events": "none" }, nodes);
-      const hit = el("circle", { cx: px, cy: py, r: size + 12, fill: "transparent" }, nodes);
-      hit.addEventListener("mousemove", (e) => { showTip(e, partTip(p)); highlight(p.name); });
-      hit.addEventListener("mouseleave", () => { hideTip(); highlight(null); });
-      // ラベルは外側（上半分なら上、下半分なら下）に置き、枠からはみ出さないようにする
-      const name = p.short || p.name.replace("channels/", "");
-      const tw = name.length * 6.7;
-      let lab;
-      if (side) {
-        // 左右の端は横に出す（右側は右へ、左側は左へ）
-        const right = Math.cos(a) > 0;
-        const lx = right ? Math.min(W - tw - 4, px + spread * 0.8 + 6) : Math.max(tw + 4, px - spread * 0.8 - 6);
-        lab = el("text", { x: lx, y: py + 4, "text-anchor": right ? "start" : "end", class: "lbl" }, labels);
-      } else {
-        const lx = Math.max(tw / 2 + 4, Math.min(W - tw / 2 - 4, px));
-        const ly = py < cy ? py - spread * 0.75 - 6 : py + spread * 0.75 + 14;
-        lab = el("text", { x: lx, y: Math.max(12, Math.min(H - 4, ly)), "text-anchor": "middle", class: "lbl" }, labels);
-      }
-      lab.textContent = name;
-      mapNodes[p.name] = { cloud, node, lab };
-    });
-    // グループの節
-    el("circle", { cx: hx, cy: hy, r: 12, fill: g.hex, stroke: "#12151a", "stroke-width": 3 }, nodes);
-    const tw = (g.label.length + 1) * 6.6 + 14;
-    const ty = hy < cy ? hy - 34 : hy + 17;
-    el("rect", { x: hx - tw / 2, y: ty, width: tw, height: 17, rx: 3, fill: "#12151a", stroke: g.hex, "stroke-width": 1 }, labels);
-    const t = el("text", { x: hx, y: ty + 12, "text-anchor": "middle", class: "tag" }, labels);
-    t.textContent = g.label + "/";
-  });
-  // 中心
-  el("circle", { cx, cy, r: 30, fill: "none", stroke: "#e76624", "stroke-opacity": 0.25, "stroke-width": 8 }, nodes);
-  el("circle", { cx, cy, r: 20, fill: "#e76624" }, nodes);
-  const ct = el("text", { x: cx, y: cy + 5, "text-anchor": "middle", style: "font: 700 14px var(--mono); fill: #1a0d05" }, labels);
-  ct.textContent = "T";
-  const cl = el("text", { x: cx, y: cy + 44, "text-anchor": "middle", class: "lbl", style: "font-weight:700" }, labels);
-  cl.textContent = "TAKA-LAB";
-
-  $("map-meta").textContent = `部品 ${PARTS.length} ・ 点 ${fileCount}`;
-
-  // 流れる信号（動きを減らす設定のときは出さない）
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const sig = el("g", {}, svg);
-    signals.forEach((s, i) => {
-      const c = el("circle", { r: 2.4, fill: s.color }, sig);
-      const dur = 2.5 + (i % 5) * 0.7;
-      el("animate", { attributeName: "cx", from: s.x1, to: s.x2, dur: dur + "s", repeatCount: "indefinite", begin: (i * 0.37) % 3 + "s" }, c);
-      el("animate", { attributeName: "cy", from: s.y1, to: s.y2, dur: dur + "s", repeatCount: "indefinite", begin: (i * 0.37) % 3 + "s" }, c);
-      el("animate", { attributeName: "opacity", values: "0;1;1;0", dur: dur + "s", repeatCount: "indefinite", begin: (i * 0.37) % 3 + "s" }, c);
-    });
-  }
-}
-function highlight(name) {
-  for (const k in mapNodes) {
-    const on = !name || k === name;
-    mapNodes[k].cloud.setAttribute("opacity", on ? 1 : 0.15);
-    mapNodes[k].lab.setAttribute("opacity", on ? 1 : 0.3);
-  }
-  document.querySelectorAll(".fi").forEach((d) => d.classList.toggle("on", d.dataset.name === name));
-}
-
-/* ---- 流れる帯 ---- */
-function drawTicker() {
-  const items = ["taka-lab", ...Object.values(GROUPS).map((g) => g.label + "/"), ...PARTS.map((p) => p.name), "やりたいことメモ.md", "出勤型 JARVIS", "中間試験 2/28 偏差値55", "法令集 線引き", "苦手① 力学", "令和9年 学科"];
-  const html = items.map((s) => `<span>${esc(s)}</span><span class="sep">■</span>`).join("");
-  $("ticker").innerHTML = html + html;
 }
 
 tick(); setInterval(tick, 10000);
-drawExam();
-drawSubjects();
-drawTests();
-drawJarvis();
-drawRecs();
-drawList();
-drawTicker();
-drawMap();
-let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawMap, 150); });
-// 日付が変わったら残り日数を更新
-setInterval(drawExam, 60 * 60 * 1000);
+drawHeader(); drawScores(); drawAnalysis(); drawReview(); drawNext(); drawRecords(); drawTests();
+// 日付が変わったら「今日の分」や残り日数を更新
+let lastDay = ymd(new Date());
+setInterval(() => { const d = ymd(new Date()); if (d !== lastDay) { lastDay = d; drawHeader(); drawReview(); drawNext(); drawTests(); } }, 60 * 1000);
 </script>
 </body>
 </html>
