@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>テストのひな形（見本）</title>
+<!--
+  テストのひな形です。新しいテストはこのファイルをコピーして作ります。
+  直すのは「ここから中身」〜「ここまで中身」の間だけ。
+  - 問題は <section class="q"> を1問ずつ
+  - 解説は <div class="answers"> の中に、同じ番号で
+  画面の上の帯（戻る・印刷）は印刷されません。
+-->
+<style>
+  :root { --ink: #111; --sub: #555; --line: #999; --soft: #f1f1ee; --accent: #c4531c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #2a2d33; color: var(--ink);
+    font-family: "BIZ UDPGothic", "BIZ UDPゴシック", "Meiryo", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.7;
+  }
+  /* 画面の上の帯（印刷しない） */
+  .bar {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 10px max(16px, 4vw); background: #12151a; color: #eceae4;
+    font-size: 14px;
+  }
+  .bar a, .bar button, .bar label {
+    font: inherit; color: #eceae4; text-decoration: none;
+    border: 1px solid #4a515c; background: #1d2128; border-radius: 6px;
+    padding: 8px 14px; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .bar a:hover, .bar button:hover, .bar label:hover { border-color: #eceae4; }
+  .bar .print { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .bar .sp { flex: 1; }
+  /* A4 の紙 */
+  .paper {
+    width: min(210mm, 100% - 32px); margin: 24px auto 48px; background: #fff;
+    padding: 16mm 15mm; box-shadow: 0 6px 30px #0006;
+  }
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 14px; }
+  .head h1 { font-size: 22px; margin: 0; line-height: 1.3; }
+  .head .meta { color: var(--sub); font-size: 13px; }
+  .boxes { display: flex; gap: 8px; align-items: flex-end; }
+  .boxes div { border: 1px solid var(--ink); min-width: 120px; padding: 2px 8px 18px; font-size: 11px; color: var(--sub); }
+  .boxes .score { min-width: 90px; }
+  .lead { background: var(--soft); padding: 8px 12px; font-size: 13.5px; margin: 0 0 16px; }
+  .q { break-inside: avoid; margin: 0 0 18px; }
+  .q h2 { font-size: 16px; margin: 0 0 4px; }
+  .q h2 span { display: inline-block; min-width: 2.6em; color: var(--accent); }
+  .q p { margin: 0 0 6px; }
+  .q svg { display: block; max-width: 100%; height: auto; margin: 6px 0; }
+  .work { border: 1px dashed var(--line); min-height: 34mm; padding: 4px 8px; color: var(--sub); font-size: 11px; }
+  .ans-line { margin-top: 6px; font-size: 14px; }
+  .ans-line i { display: inline-block; min-width: 40mm; border-bottom: 1px solid var(--ink); }
+  /* 解説（2枚目から） */
+  .answers { break-before: page; margin-top: 28px; border-top: 2px solid var(--ink); padding-top: 12px; }
+  .answers h1 { font-size: 20px; margin: 0 0 10px; }
+  .answers .a { break-inside: avoid; margin-bottom: 14px; }
+  .answers .a h2 { font-size: 15px; margin: 0 0 2px; }
+  .answers .a h2 span { color: var(--accent); }
+  .answers .key { font-weight: 700; }
+  .formula { font-family: "Cambria Math", "Times New Roman", serif; background: var(--soft); padding: 2px 8px; display: inline-block; }
+  body.hide-answers .answers { display: none; }
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .bar { display: none; }
+    .paper { width: auto; margin: 0; box-shadow: none; padding: 14mm 15mm; }
+  }
+  @media (max-width: 600px) { .head { grid-template-columns: 1fr; } .paper { padding: 18px 16px; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="../dashboard/index.html">← ダッシュボードに戻る</a>
+  <span class="sp"></span>
+  <label><input type="checkbox" id="with-ans" checked> 解説も印刷する</label>
+  <button class="print" type="button" id="print">印刷する</button>
+</div>
+
+<main class="paper">
+<!-- ===== ここから中身 ===== -->
+  <div class="head">
+    <div>
+      <h1>テストのひな形（見本）</h1>
+      <div class="meta">構造（力学）・2026年12月4日・2問・目安 10分</div>
+    </div>
+    <div class="boxes"><div>名前</div><div class="score">点数　　／2</div></div>
+  </div>
+  <p class="lead">印刷と「戻る」を試すための見本です。今後のテストはこの形で作ります。</p>
+
+  <section class="q">
+    <h2><span>問1</span>単純梁の反力と最大曲げモーメント</h2>
+    <p>スパン 6m の単純梁 AB に、A から 2m の点 C に集中荷重 P＝12kN が下向きにかかる。支点 A の反力 R<sub>A</sub> と、最大曲げモーメント M<sub>max</sub> を求めよ。</p>
+    <svg viewBox="0 0 420 90" width="420" role="img" aria-label="スパン6mの単純梁、Aから2mの点に12kN">
+      <line x1="40" y1="40" x2="380" y2="40" stroke="#111" stroke-width="3"/>
+      <polygon points="40,42 30,62 50,62" fill="none" stroke="#111" stroke-width="1.5"/>
+      <polygon points="380,42 370,62 390,62" fill="none" stroke="#111" stroke-width="1.5"/>
+      <circle cx="375" cy="66" r="3" fill="none" stroke="#111"/><circle cx="385" cy="66" r="3" fill="none" stroke="#111"/>
+      <line x1="153" y1="6" x2="153" y2="36" stroke="#111" stroke-width="2"/>
+      <polygon points="153,40 148,30 158,30" fill="#111"/>
+      <text x="160" y="16" font-size="13">P＝12kN</text>
+      <text x="34" y="82" font-size="13">A</text><text x="148" y="58" font-size="13">C</text><text x="375" y="86" font-size="13">B</text>
+      <text x="86" y="82" font-size="12">2m</text><text x="260" y="82" font-size="12">4m</text>
+    </svg>
+    <div class="work">計算欄</div>
+    <div class="ans-line">R<sub>A</sub>＝<i></i>kN　　M<sub>max</sub>＝<i></i>kN·m</div>
+  </section>
+
+  <section class="q">
+    <h2><span>問2</span>部材の伸び</h2>
+    <p>長さ L＝2m、断面積 A＝1,000mm²、ヤング係数 E＝2.05×10⁵ N/mm² の鋼材に、引張力 N＝100kN がかかる。伸び δ はおよそいくらか（小数第2位まで）。</p>
+    <div class="work">計算欄</div>
+    <div class="ans-line">δ＝<i></i>mm</div>
+  </section>
+
+  <div class="answers">
+    <h1>解答・解説</h1>
+    <div class="a">
+      <h2><span>問1</span>　<span class="key">R<sub>A</sub>＝8kN、M<sub>max</sub>＝16kN·m</span></h2>
+      <p>B まわりのモーメントのつり合い：R<sub>A</sub>×6＝12×4 → R<sub>A</sub>＝8kN（R<sub>B</sub>＝12−8＝4kN）。</p>
+      <p>集中荷重の位置 C で曲げモーメントが最大：M<sub>max</sub>＝R<sub>A</sub>×2＝16kN·m。</p>
+    </div>
+    <div class="a">
+      <h2><span>問2</span>　<span class="key">δ≒0.98mm</span></h2>
+      <p>公式 <span class="formula">δ＝NL／EA</span>。単位を N と mm にそろえる：N＝100,000N、L＝2,000mm。</p>
+      <p>δ＝100,000×2,000／(2.05×10⁵×1,000)＝2.0×10⁸／2.05×10⁸≒0.976 → 0.98mm。</p>
+    </div>
+  </div>
+<!-- ===== ここまで中身 ===== -->
+</main>
+
+<script>
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+  var cb = document.getElementById("with-ans");
+  function apply() { document.body.classList.toggle("hide-answers", !cb.checked); }
+  cb.addEventListener("change", apply); apply();
+</script>
+</body>
+</html>

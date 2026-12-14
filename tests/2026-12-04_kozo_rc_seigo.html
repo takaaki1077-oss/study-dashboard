@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>構造 鉄筋コンクリート 正誤テスト</title>
+<!--
+  画面で解ける正誤テストです（答え合わせ・解説・印刷つき）。
+  新しい正誤テストは、このファイルをコピーして、下の TEST（題名など）と QUESTIONS（問題）だけ書き換えます。
+  QUESTIONS の1問は { text: 問題文, answer: true（正しい）/ false（誤り）, why: 解説, basis: 根拠 }。
+-->
+<style>
+  :root { --ink: #111; --sub: #555; --line: #b9b9b4; --soft: #f1f1ee; --accent: #c4531c; --ok: #1f7a3e; --ng: #b3261e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #2a2d33; color: var(--ink);
+    font-family: "BIZ UDPGothic", "BIZ UDPゴシック", "Meiryo", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.7;
+  }
+  /* 上の帯（印刷しない） */
+  .bar {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px max(16px, 3vw); background: #12151a; color: #eceae4; font-size: 14px;
+  }
+  .bar a, .bar button, .bar label {
+    font: inherit; color: #eceae4; text-decoration: none;
+    border: 1px solid #4a515c; background: #1d2128; border-radius: 6px;
+    padding: 8px 14px; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .bar a:hover, .bar button:hover, .bar label:hover { border-color: #eceae4; }
+  .bar .on { background: #eceae4; color: #12151a; border-color: #eceae4; font-weight: 700; }
+  .bar .main { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .bar .sp { flex: 1; }
+  /* A4 の紙 */
+  .paper {
+    width: min(210mm, 100% - 32px); margin: 24px auto 48px; background: #fff;
+    padding: 16mm 15mm; box-shadow: 0 6px 30px #0006;
+  }
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; }
+  .head h1 { font-size: 22px; margin: 0; line-height: 1.3; }
+  .head .meta { color: var(--sub); font-size: 13px; }
+  .boxes { display: flex; gap: 8px; align-items: flex-end; }
+  .boxes div { border: 1px solid var(--ink); min-width: 110px; padding: 2px 8px 4px; font-size: 11px; color: var(--sub); }
+  .boxes b { display: block; font-size: 20px; color: var(--ink); text-align: right; min-height: 28px; }
+  .lead { background: var(--soft); padding: 8px 12px; font-size: 13.5px; margin: 0 0 14px; }
+  .q { display: grid; grid-template-columns: 2.6em 1fr auto; gap: 4px 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .q .no { font-weight: 700; color: var(--accent); }
+  .q .txt { margin: 0; }
+  .choices { display: flex; gap: 6px; }
+  .choices button {
+    font: inherit; font-size: 20px; line-height: 1; min-width: 56px; min-height: 40px; padding: 4px 10px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; cursor: pointer;
+  }
+  .choices button:hover { border-color: var(--ink); }
+  .choices button.sel { border: 2px solid var(--ink); background: var(--soft); font-weight: 700; }
+  .choices button.sel { box-shadow: inset 0 0 0 1px var(--ink); }
+  .res { grid-column: 2 / 4; font-size: 13.5px; display: none; }
+  .graded .res { display: block; }
+  .res .mk { font-weight: 700; margin-right: 8px; }
+  .res.ok .mk { color: var(--ok); }
+  .res.ng .mk { color: var(--ng); }
+  .graded .choices button { cursor: default; }
+  .note { font-size: 12px; color: var(--sub); margin: 14px 0 0; }
+  /* 解説 */
+  .view-a { display: none; }
+  body.show-a .view-q { display: none; }
+  body.show-a .view-a { display: block; }
+  .a { padding: 10px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .a h2 { font-size: 15px; margin: 0 0 2px; }
+  .a h2 .no { color: var(--accent); margin-right: 6px; }
+  .a h2 .mk { margin-left: 8px; }
+  .a .ok { color: var(--ok); } .a .ng { color: var(--ng); }
+  .a .stmt { color: var(--sub); font-size: 13.5px; margin: 0 0 4px; }
+  .a p { margin: 0 0 4px; }
+  .a .basis { font-size: 12.5px; color: var(--sub); }
+  .a.wrong { background: #fdf1ec; padding-left: 8px; padding-right: 8px; }
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bar { display: none; }
+    .paper { width: auto; margin: 0; box-shadow: none; padding: 14mm 15mm; }
+    body.show-a .view-q, .view-q { display: block; }
+    .view-a { display: block; break-before: page; }
+    body.hide-answers .view-a { display: none; }
+  }
+  @media (max-width: 600px) {
+    .head { grid-template-columns: 1fr; }
+    .paper { padding: 18px 14px; }
+    .q { grid-template-columns: 2.2em 1fr; }
+    .choices { grid-column: 2; }
+    .res { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="../dashboard/index.html">← ダッシュボードに戻る</a>
+  <button type="button" id="tab-q" class="on">問題</button>
+  <button type="button" id="tab-a">解説</button>
+  <span class="sp"></span>
+  <button type="button" id="check" class="main">答え合わせ</button>
+  <button type="button" id="reset">もう一度解く</button>
+  <label><input type="checkbox" id="with-ans" checked> 解説も印刷する</label>
+  <button type="button" id="print">印刷する</button>
+</div>
+
+<main class="paper">
+  <section class="view-q">
+    <div class="head">
+      <div>
+        <h1 id="title"></h1>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="boxes"><div>名前<b></b></div><div>点数<b id="score"></b></div></div>
+    </div>
+    <p class="lead" id="lead"></p>
+    <div id="qs"></div>
+    <p class="note" id="note"></p>
+  </section>
+  <section class="view-a">
+    <div class="head">
+      <div>
+        <h1 id="title-a"></h1>
+        <div class="meta" id="meta-a"></div>
+      </div>
+      <div class="boxes"><div>点数<b id="score-a"></b></div></div>
+    </div>
+    <div id="as"></div>
+  </section>
+</main>
+
+<script>
+// ===== ここから中身 =====
+var TEST = {
+  title: "構造 鉄筋コンクリート 正誤テスト",
+  meta: "構造・鉄筋コンクリート造・12問・目安 10分",
+  lead: "正しければ ◯、誤りなら ✕ を選んで、上の「答え合わせ」を押してください。",
+  note: "過去問でよく出る形に合わせて作った問題です（年度の過去問そのものではありません）。根拠は建築基準法施行令と日本建築学会「鉄筋コンクリート構造計算規準」（RC規準）。"
+};
+var QUESTIONS = [
+  { text: "柱の主筋の断面積の和は、コンクリートの断面積の0.8%以上とする。",
+    answer: true,
+    why: "柱の鉄筋が少なすぎると、地震で急に壊れやすくなるため、最低の量が決められています。",
+    basis: "建築基準法施行令 第77条第六号" },
+  { text: "柱の帯筋比は、0.1%以上とする。",
+    answer: false,
+    why: "正しくは 0.2%以上。帯筋は柱の「たが」で、せん断で割れるのを防ぎ、中のコンクリートを締め付けます。",
+    basis: "建築基準法施行令 第77条第四号" },
+  { text: "柱の小径（短い方の幅）は、原則として、構造耐力上主要な支点間の距離の1/15以上とする。",
+    answer: true,
+    why: "細長すぎる柱は曲がって座屈しやすいので、太さの下限が決められています（構造計算で安全を確かめれば別）。",
+    basis: "建築基準法施行令 第77条第五号" },
+  { text: "柱の帯筋の間隔は、梁などから柱の小径の2倍以内の上下端の部分でも、15cm以下とすればよい。",
+    answer: false,
+    why: "上下端の部分は 10cm以下。地震の力がいちばん集まる場所なので、ほかの部分（15cm以下）より密にします。",
+    basis: "建築基準法施行令 第77条第三号" },
+  { text: "柱にかかる圧縮の軸力が大きいほど、柱の靱性（ねばり強さ）は大きくなる。",
+    answer: false,
+    why: "逆です。押しつぶす力が大きいほど、コンクリートが先に壊れやすくなり、ねばりは小さくなります。だから柱の軸力の割合は抑えて設計します。",
+    basis: "RC規準（柱の靱性の考え方）" },
+  { text: "腰壁や垂れ壁が付いて、変形できる長さが短くなった柱（短柱）は、せん断破壊しやすい。",
+    answer: true,
+    why: "動ける長さが短いと、同じ揺れでも大きなせん断力が集中して、斜めに割れて急に壊れやすくなります。対策は壁と柱の間に構造スリットを入れることです。",
+    basis: "RC規準（短柱のせん断破壊）" },
+  { text: "梁の圧縮側に鉄筋を入れると、クリープによる長い年月のたわみを小さくできる。",
+    answer: true,
+    why: "圧縮側の鉄筋がコンクリートの縮み（クリープ）を受け持つので、時間がたってからのたわみが小さくなります。ねばりも増します。",
+    basis: "RC規準（梁の長期たわみ）" },
+  { text: "耐力壁の厚さは、12cm以上とする。",
+    answer: true,
+    why: "地震の横の力を受け持つ壁なので、薄すぎないように下限があります。",
+    basis: "建築基準法施行令 第78条の2 第1項第一号" },
+  { text: "耐震壁の壁板のせん断補強筋比は、直交する各方向について、それぞれ0.25%以上とする。",
+    answer: true,
+    why: "縦・横どちらの向きの鉄筋も 0.25%以上入れて、壁が斜めに割れても崩れないようにします。",
+    basis: "RC規準（耐震壁）" },
+  { text: "梁に設ける円形の貫通孔の直径は、一般に、梁せいの1/3以下とする。",
+    answer: true,
+    why: "大きな孔は梁の断面を欠いて、せん断の力に弱くなります。孔のまわりは補強筋で補います。",
+    basis: "RC規準（梁の貫通孔）" },
+  { text: "柱と梁の鉄筋のかぶり厚さは、建築基準法施行令で2cm以上と定められている。",
+    answer: false,
+    why: "柱・梁・耐力壁は 3cm以上。2cm以上なのは耐力壁以外の壁と床です（土に接する部分は4cm以上、基礎は6cm以上）。",
+    basis: "建築基準法施行令 第79条" },
+  { text: "コンクリートの短期許容圧縮応力度は、設計基準強度の2/3である。",
+    answer: true,
+    why: "長期は設計基準強度の1/3、短期はその2倍で2/3です。",
+    basis: "建築基準法施行令 第91条" }
+];
+// ===== ここまで中身 =====
+
+(function () {
+  var KEY = "taka-test:" + location.pathname.split("/").pop();
+  var state = { picks: [], graded: false }, askedOnce = false;
+  try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.picks)) state = s; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function label(v) { return v === true ? "◯" : v === false ? "✕" : "未回答"; }
+
+  document.title = TEST.title;
+  $("title").textContent = TEST.title;
+  $("title-a").textContent = TEST.title + "　解答・解説";
+  $("meta").textContent = TEST.meta;
+  $("meta-a").textContent = TEST.meta;
+  $("lead").textContent = TEST.lead;
+  $("note").textContent = TEST.note;
+
+  function render() {
+    var n = QUESTIONS.length, right = 0;
+    $("qs").innerHTML = QUESTIONS.map(function (q, i) {
+      var p = state.picks[i], ok = p === q.answer;
+      if (ok) right++;
+      return '<div class="q' + (state.graded ? " graded" : "") + '">' +
+        '<span class="no">問' + (i + 1) + '</span>' +
+        '<p class="txt">' + esc(q.text) + '</p>' +
+        '<span class="choices">' +
+          '<button type="button" data-i="' + i + '" data-v="1" class="' + (p === true ? "sel" : "") + '" aria-label="正しい">◯</button>' +
+          '<button type="button" data-i="' + i + '" data-v="0" class="' + (p === false ? "sel" : "") + '" aria-label="誤り">✕</button>' +
+        '</span>' +
+        '<div class="res ' + (ok ? "ok" : "ng") + '"><span class="mk">' + (ok ? "正解" : "不正解") + '</span>' +
+          (ok ? "" : "答えは " + label(q.answer) + "（選んだのは " + label(p) + "）") + '</div>' +
+      '</div>';
+    }).join("");
+    var sc = state.graded ? right + " / " + n : "　　 / " + n;
+    $("score").textContent = sc;
+    $("score-a").textContent = sc;
+    $("as").innerHTML = QUESTIONS.map(function (q, i) {
+      var p = state.picks[i], ok = p === q.answer;
+      var mk = state.graded ? '<span class="mk ' + (ok ? "ok" : "ng") + '">' + (ok ? "正解" : "不正解（選んだのは " + label(p) + "）") + '</span>' : "";
+      return '<div class="a' + (state.graded && !ok ? " wrong" : "") + '">' +
+        '<h2><span class="no">問' + (i + 1) + '</span>答え ' + label(q.answer) + mk + '</h2>' +
+        '<p class="stmt">' + esc(q.text) + '</p>' +
+        '<p>' + esc(q.why) + '</p>' +
+        '<p class="basis">根拠：' + esc(q.basis) + '</p>' +
+      '</div>';
+    }).join("");
+    $("check").textContent = state.graded ? "答え合わせ済み" : "答え合わせ";
+  }
+
+  $("qs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-i]");
+    if (!b || state.graded) return;
+    state.picks[+b.dataset.i] = b.dataset.v === "1";
+    save(); render();
+  });
+  function view(a) {
+    document.body.classList.toggle("show-a", a);
+    $("tab-q").classList.toggle("on", !a);
+    $("tab-a").classList.toggle("on", a);
+    window.scrollTo(0, 0);
+  }
+  $("tab-q").addEventListener("click", function () { view(false); });
+  $("tab-a").addEventListener("click", function () { view(true); });
+  $("check").addEventListener("click", function () {
+    var left = QUESTIONS.length - state.picks.filter(function (v) { return v === true || v === false; }).length;
+    if (!state.graded && left > 0 && !askedOnce) {
+      askedOnce = true;
+      $("check").textContent = "まだ " + left + " 問。もう一度押すと答え合わせ";
+      return;
+    }
+    state.graded = true; save(); render();
+  });
+  $("reset").addEventListener("click", function () {
+    state = { picks: [], graded: false }; askedOnce = false; save(); render(); view(false);
+  });
+  var cb = $("with-ans");
+  function apply() { document.body.classList.toggle("hide-answers", !cb.checked); }
+  cb.addEventListener("change", apply); apply();
+  $("print").addEventListener("click", function () { window.print(); });
+  render();
+})();
+</script>
+</body>
+</html>

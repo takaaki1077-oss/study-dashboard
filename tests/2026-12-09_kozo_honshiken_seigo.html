@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>構造 本試験レベル 正誤テスト（20問）</title>
+<!--
+  画面で解ける正誤テストです（答え合わせ・解説・印刷つき）。
+  新しい正誤テストは、このファイルをコピーして、下の TEST（題名など）と QUESTIONS（問題）だけ書き換えます。
+  QUESTIONS の1問は { text: 問題文, answer: true（正しい）/ false（誤り）, why: 解説, basis: 根拠 }。
+-->
+<style>
+  :root { --ink: #111; --sub: #555; --line: #b9b9b4; --soft: #f1f1ee; --accent: #c4531c; --ok: #1f7a3e; --ng: #b3261e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #2a2d33; color: var(--ink);
+    font-family: "BIZ UDPGothic", "BIZ UDPゴシック", "Meiryo", "Yu Gothic", sans-serif;
+    font-size: 15px; line-height: 1.7;
+  }
+  /* 上の帯（印刷しない） */
+  .bar {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px max(16px, 3vw); background: #12151a; color: #eceae4; font-size: 14px;
+  }
+  .bar a, .bar button, .bar label {
+    font: inherit; color: #eceae4; text-decoration: none;
+    border: 1px solid #4a515c; background: #1d2128; border-radius: 6px;
+    padding: 8px 14px; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .bar a:hover, .bar button:hover, .bar label:hover { border-color: #eceae4; }
+  .bar .on { background: #eceae4; color: #12151a; border-color: #eceae4; font-weight: 700; }
+  .bar .main { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .bar .sp { flex: 1; }
+  /* A4 の紙 */
+  .paper {
+    width: min(210mm, 100% - 32px); margin: 24px auto 48px; background: #fff;
+    padding: 16mm 15mm; box-shadow: 0 6px 30px #0006;
+  }
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; }
+  .head h1 { font-size: 22px; margin: 0; line-height: 1.3; }
+  .head .meta { color: var(--sub); font-size: 13px; }
+  .boxes { display: flex; gap: 8px; align-items: flex-end; }
+  .boxes div { border: 1px solid var(--ink); min-width: 110px; padding: 2px 8px 4px; font-size: 11px; color: var(--sub); }
+  .boxes b { display: block; font-size: 20px; color: var(--ink); text-align: right; min-height: 28px; }
+  .lead { background: var(--soft); padding: 8px 12px; font-size: 13.5px; margin: 0 0 14px; }
+  .q { display: grid; grid-template-columns: 2.6em 1fr auto; gap: 4px 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .q .no { font-weight: 700; color: var(--accent); }
+  .q .txt { margin: 0; }
+  .choices { display: flex; gap: 6px; }
+  .choices button {
+    font: inherit; font-size: 20px; line-height: 1; min-width: 56px; min-height: 40px; padding: 4px 10px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; cursor: pointer;
+  }
+  .choices button:hover { border-color: var(--ink); }
+  .choices button.sel { border: 2px solid var(--ink); background: var(--soft); font-weight: 700; }
+  .choices button.sel { box-shadow: inset 0 0 0 1px var(--ink); }
+  .res { grid-column: 2 / 4; font-size: 13.5px; display: none; }
+  .graded .res { display: block; }
+  .res .mk { font-weight: 700; margin-right: 8px; }
+  .res.ok .mk { color: var(--ok); }
+  .res.ng .mk { color: var(--ng); }
+  .graded .choices button { cursor: default; }
+  .note { font-size: 12px; color: var(--sub); margin: 14px 0 0; }
+  /* 解説 */
+  .view-a { display: none; }
+  body.show-a .view-q { display: none; }
+  body.show-a .view-a { display: block; }
+  .a { padding: 10px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .a h2 { font-size: 15px; margin: 0 0 2px; }
+  .a h2 .no { color: var(--accent); margin-right: 6px; }
+  .a h2 .mk { margin-left: 8px; }
+  .a .ok { color: var(--ok); } .a .ng { color: var(--ng); }
+  .a .stmt { color: var(--sub); font-size: 13.5px; margin: 0 0 4px; }
+  .a p { margin: 0 0 4px; }
+  .a .basis { font-size: 12.5px; color: var(--sub); }
+  .a.wrong { background: #fdf1ec; padding-left: 8px; padding-right: 8px; }
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bar { display: none; }
+    .paper { width: auto; margin: 0; box-shadow: none; padding: 14mm 15mm; }
+    body.show-a .view-q, .view-q { display: block; }
+    .view-a { display: block; break-before: page; }
+    body.hide-answers .view-a { display: none; }
+  }
+  @media (max-width: 600px) {
+    .head { grid-template-columns: 1fr; }
+    .paper { padding: 18px 14px; }
+    .q { grid-template-columns: 2.2em 1fr; }
+    .choices { grid-column: 2; }
+    .res { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="../dashboard/index.html">← ダッシュボードに戻る</a>
+  <button type="button" id="tab-q" class="on">問題</button>
+  <button type="button" id="tab-a">解説</button>
+  <span class="sp"></span>
+  <button type="button" id="check" class="main">答え合わせ</button>
+  <button type="button" id="reset">もう一度解く</button>
+  <label><input type="checkbox" id="with-ans" checked> 解説も印刷する</label>
+  <button type="button" id="print">印刷する</button>
+</div>
+
+<main class="paper">
+  <section class="view-q">
+    <div class="head">
+      <div>
+        <h1 id="title"></h1>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="boxes"><div>名前<b></b></div><div>点数<b id="score"></b></div></div>
+    </div>
+    <p class="lead" id="lead"></p>
+    <div id="qs"></div>
+    <p class="note" id="note"></p>
+  </section>
+  <section class="view-a">
+    <div class="head">
+      <div>
+        <h1 id="title-a"></h1>
+        <div class="meta" id="meta-a"></div>
+      </div>
+      <div class="boxes"><div>点数<b id="score-a"></b></div></div>
+    </div>
+    <div id="as"></div>
+  </section>
+</main>
+
+<script>
+// ===== ここから中身 =====
+var TEST = {
+  title: "構造 本試験レベル 正誤テスト（20問）",
+  meta: "構造・荷重／構造計算／木造／鉄骨／RC／基礎・20問・目安 20分",
+  lead: "正しければ ◯、誤りなら ✕ を選んで、上の「答え合わせ」を押してください。数字や「以上・以下」「大きい・小さい」のひっかけに気をつけて。",
+  note: "過去問でよく出る形に合わせて作った問題です（年度の過去問そのものではありません）。根拠は建築基準法施行令（2026年12月時点の条文）、告示、公共建築工事標準仕様書など。根拠の欄に「一次資料の文面は未確認」とある問題は、一般的な教科書の内容によっています。"
+};
+var QUESTIONS = [
+  { text: "倉庫業を営む倉庫の床の積載荷重は、実況に応じて計算した値が2,900N/m²であれば、その値を用いてよい。",
+    answer: false,
+    why: "倉庫業の倉庫は、計算した値が3,900N/m²より小さくても、3,900N/m²として計算しなければなりません。倉庫は使い方が変わって重い荷物が置かれることが多いので、下限が決められています。",
+    basis: "建築基準法施行令 第85条第3項" },
+  { text: "屋根に雪止めがない場合、屋根の勾配が60度を超えるときは、その屋根の積雪荷重を0とすることができる。",
+    answer: true,
+    why: "60度を超える急な屋根には雪が積もらず滑り落ちるので、0にできます。60度以下では、勾配に応じた「屋根形状係数」を掛けて減らせます。ただし雪止めがあると雪が残るので、この減らし方は使えません。",
+    basis: "建築基準法施行令 第86条第4項" },
+  { text: "許容応力度計算に用いる標準せん断力係数C0は0.2以上とするが、特定行政庁が指定する著しく軟弱な地盤の区域内の木造建築物では、原則として0.3以上とする。",
+    answer: true,
+    why: "やわらかい地盤では揺れが大きくなるので、木造は地震の力を1.5倍（0.2→0.3）で見込みます。なお、必要保有水平耐力（大地震で壊れないかの確認）を計算するときは1.0以上です。",
+    basis: "建築基準法施行令 第88条第2項・第3項（第2項には、第46条第2項第一号に適合するものを除く、という例外があります）" },
+  { text: "建築物の地下部分に作用する地震力の算定に用いる水平震度は、地盤面からの深さが深くなるほど大きくなる。",
+    answer: false,
+    why: "逆で、深くなるほど小さくなります。式は k ≧ 0.1 ×（1 − H/40）× Z（H は地盤面からの深さ m）。地下は周りの土に押さえられて揺れにくいからです。H が20m を超えるときは20として計算するので、深さ20m より下では一定（0.05Z）になります。",
+    basis: "建築基準法施行令 第88条第4項" },
+  { text: "地上部分の地震力の算定に用いる振動特性係数Rtは、建築物の設計用一次固有周期Tが長くなるほど大きくなる。",
+    answer: false,
+    why: "逆で、T が長くなるほど Rt は小さくなります（T が短い範囲では Rt＝1）。ゆっくり揺れる建物（高い建物・柔らかい建物）ほど、地震の揺れと共振しにくく、受ける力が小さくなるからです。地盤がやわらかいほど Rt が下がり始める周期（Tc）は長くなります。",
+    basis: "昭和55年建設省告示第1793号（Rt の式。T が長い範囲の式の細部は告示PDFの文字化けで読み取れず、一般的な式で確認）" },
+  { text: "許容応力度等計算において、地震力によって各階に生じる層間変形角は、原則として、1/150以内であることを確かめる。",
+    answer: false,
+    why: "原則は 1/200以内です。仕上げや外壁が地震で壊れないかを見るための確認です。主要な部分の変形で建物の部分に著しい損傷が生じるおそれがない場合は、1/120以内まで緩められます。1/150 は出てこない数字です。",
+    basis: "建築基準法施行令 第82条の2" },
+  { text: "許容応力度等計算において、各階の剛性率は0.6以上、各階の偏心率は0.15以下であることを確かめる。",
+    answer: true,
+    why: "剛性率は「その階の硬さが建物全体の平均と比べてどうか」で、0.6より小さい柔らかい階（ピロティなど）に変形が集中するのを防ぎます。偏心率は「重さの中心と硬さの中心のずれ」で、0.15を超えると建物がねじれて揺れます。数字を入れ替えたひっかけがよく出ます。",
+    basis: "建築基準法施行令 第82条の6第二号イ・ロ" },
+  { text: "免震構造は、建築物の固有周期を短くすることによって、地震時に建築物に生じる加速度を小さくする。",
+    answer: false,
+    why: "逆で、固有周期を長くします。積層ゴムなどの柔らかい層の上に建物をのせて、建物をゆっくり揺れるようにすると、地震の細かく速い揺れが伝わりにくくなり、加速度が小さくなります。その代わり免震層は大きく動くので、ダンパーで揺れを抑えます。",
+    basis: "免震構造の一般的な原理（建築研究所の資料で、免震層の上の加速度が建物の基部の約半分に下がる例あり。「周期を長くする」という文面の一次資料は未確認）" },
+  { text: "木造の軸組に、厚さ4.5cm×幅9cmの木材の筋かいをたすき掛けに入れた場合、その軸組の倍率は4である。",
+    answer: true,
+    why: "4.5cm×9cm の筋かいを1本（片筋かい）入れた倍率は2で、たすき掛けはその2倍の4です。ほかの筋かいは、1.5cm×9cm が1、3cm×9cm が1.5、9cm角が3（たすき掛けは6ではなく5）。9cm角だけ「2倍」にならないのがひっかけどころです。",
+    basis: "昭和56年建設省告示第1100号 別表第1（2025年4月の改正までは施行令第46条第4項の表1。国交省の通知で倍率は改正前と同じと確認。告示の表そのものの文面は未確認）" },
+  { text: "木材の繊維方向の長期に生ずる力に対する許容応力度は、短期に生ずる力に対する許容応力度の1.1/2倍である。",
+    answer: true,
+    why: "長期は 1.1F/3、短期は 2F/3（F は基準強度）。長期 ÷ 短期 =（1.1/3）÷（2/3）= 1.1/2 で正しいです。鋼材やコンクリートでは長期は短期の1/2ですが、木材だけ「1.1」が付きます。",
+    basis: "建築基準法施行令 第89条第1項" },
+  { text: "製材（無等級材）の繊維方向の基準強度は、一般に、圧縮が最も大きく、次いで曲げ、引張り、せん断の順となる。",
+    answer: false,
+    why: "いちばん大きいのは曲げです。たとえば「すぎ」の無等級材は、曲げ 22.2、圧縮 17.7、引張り 13.5、せん断 1.8（N/mm²）。順番は 曲げ ＞ 圧縮 ＞ 引張り ＞ せん断 で、せん断が飛び抜けて小さいのも覚えどころです。",
+    basis: "平成12年建設省告示第1452号（木材の基準強度）" },
+  { text: "高力ボルトの相互間の中心距離は、その径の2.5倍以上とし、高力ボルト孔の径は、高力ボルトの径が27mm未満の場合、高力ボルトの径より3mmまで大きくすることができる。",
+    answer: false,
+    why: "前半の「2.5倍以上」は正しいですが、後半が誤りです。孔の径は、ボルトの径より2mmを超えて大きくしてはいけません。3mmまで大きくできるのは、ボルトの径が27mm以上で、構造耐力上支障がない場合だけです。前半が正しくて後半で間違える形は本試験の定番です。",
+    basis: "建築基準法施行令 第68条第1項・第2項" },
+  { text: "鋼材の降伏比（降伏点／引張強さ）が小さいほど、降伏してから破断するまでの余裕が大きく、部材の塑性変形能力は大きくなる。",
+    answer: true,
+    why: "降伏比が小さいということは、降伏してから最後に切れるまで、まだ強さに余裕があるということです。そのため、部材は粘り強く大きく変形でき、地震のエネルギーを吸収できます。耐震用の鋼材（SN材のB種・C種）は、降伏比の上限が決められています。",
+    basis: "日本製鉄の技術報告（「鋼材の降伏比が高くなると部材の変形性能は低下する」）。局部座屈で決まる部材では影響が小さいとの報告もあり" },
+  { text: "鉄骨造の埋込み形式柱脚では、鉄骨柱のコンクリートへの埋込み深さを、柱幅の2倍以上とする。",
+    answer: true,
+    why: "柱を基礎コンクリートに深く埋めることで、根元を固定に近づけます。数字の組合せは、埋込み形式が「柱幅の2倍以上」、根巻き形式の根巻きの高さが「柱幅の2.5倍以上」。露出柱脚はアンカーボルトでとめるだけなので、固定度がいちばん低くなります。",
+    basis: "平成12年建設省告示第1456号（鉄骨造の柱の脚部）" },
+  { text: "建築構造用圧延鋼材SN490Bは、降伏点の下限値だけでなく上限値と、降伏比の上限値が定められている。",
+    answer: true,
+    why: "SN材のB種・C種は、地震で柱や梁の端が計画どおりに降伏するように、降伏点の幅（上限と下限）と降伏比の上限が決められています。A種は溶接しない小さな部材用で、この決まりはありません。C種はさらに板の厚さ方向の性能も求められます。",
+    basis: "JIS G 3136（SN材）。JIS本文は未確認で、鋼材メーカーのカタログ（SN490B,C-LT：降伏点 325〜445N/mm²、降伏比 80%以下）と日本製鉄の技術報告で確認" },
+  { text: "鉄筋コンクリート造の主筋の継手を、引張力の最も小さい部分以外の部分に設ける場合、重ね長さは主筋の径の25倍以上とすればよい。",
+    answer: false,
+    why: "引張力の最も小さい部分以外に設けるときは、主筋の径の40倍以上です。25倍以上でよいのは、引張力の最も小さい部分に設ける場合だけです。径の違う鉄筋をつなぐときは、細いほうの径で計算します。",
+    basis: "建築基準法施行令 第73条第2項" },
+  { text: "SD345の異形鉄筋をフックなしで重ね継手とする場合、その長さは、コンクリートの設計基準強度が21N/mm²の場合より27N/mm²の場合のほうが短くてよい。",
+    answer: true,
+    why: "コンクリートが強いほど鉄筋をしっかりつかむ力（付着）が大きいので、短い重ねで力を伝えられます。SD345 では、設計基準強度 21 で 45d、24・27 で 40d です（d は鉄筋の径）。",
+    basis: "公共建築工事標準仕様書（平成28年版）表5.3.2。最新の令和7年版の表は未確認" },
+  { text: "コンクリートのヤング係数は、設計基準強度が同じであれば、気乾単位体積重量が小さいほど大きい。",
+    answer: false,
+    why: "逆で、重い（単位体積重量が大きい）コンクリートほど硬く、ヤング係数は大きくなります。式は E = 3.35×10⁴ ×（γ/24）² ×（Fc/60）^(1/3)。重さ γ は2乗で効き、強さ Fc は3乗根でしか効かないので、軽量コンクリートは同じ強さでも変形しやすくなります。",
+    basis: "日本建築学会「鉄筋コンクリート構造計算規準」のヤング係数の式（国交省の設計資料で式の形は確認。指数の部分は文字化けで読み取れず、規準の式で記載）" },
+  { text: "地盤調査を行わない場合の地盤の長期許容応力度は、堅い粘土質地盤のほうが、密実な砂質地盤より大きい。",
+    answer: false,
+    why: "密実な砂質地盤が200kN/m²、堅い粘土質地盤は100kN/m²で、砂のほうが大きいです。ほかの代表値は、岩盤1000、密実な礫層300、粘土質地盤20。短期は長期の2倍です。",
+    basis: "建築基準法施行令 第93条の表" },
+  { text: "地盤沈下が続いている地盤では、杭に働く負の摩擦力は、一般に、摩擦杭より支持杭のほうが大きくなる。",
+    answer: true,
+    why: "支持杭は先端が固い層で止まっていて沈まないので、まわりの土だけが沈み、杭を下へ引っぱる力（負の摩擦力）が深いところまで働きます。摩擦杭は杭も一緒に少し沈むので、この力は小さくなります。",
+    basis: "日本建築学会「建築基礎構造設計指針」の考え方（一般的な教科書の内容。一次資料の文面は未確認）" }
+];
+// ===== ここまで中身 =====
+
+(function () {
+  var KEY = "taka-test:" + location.pathname.split("/").pop();
+  var state = { picks: [], graded: false }, askedOnce = false;
+  try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.picks)) state = s; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function label(v) { return v === true ? "◯" : v === false ? "✕" : "未回答"; }
+
+  document.title = TEST.title;
+  $("title").textContent = TEST.title;
+  $("title-a").textContent = TEST.title + "　解答・解説";
+  $("meta").textContent = TEST.meta;
+  $("meta-a").textContent = TEST.meta;
+  $("lead").textContent = TEST.lead;
+  $("note").textContent = TEST.note;
+
+  function render() {
+    var n = QUESTIONS.length, right = 0;
+    $("qs").innerHTML = QUESTIONS.map(function (q, i) {
+      var p = state.picks[i], ok = p === q.answer;
+      if (ok) right++;
+      return '<div class="q' + (state.graded ? " graded" : "") + '">' +
+        '<span class="no">問' + (i + 1) + '</span>' +
+        '<p class="txt">' + esc(q.text) + '</p>' +
+        '<span class="choices">' +
+          '<button type="button" data-i="' + i + '" data-v="1" class="' + (p === true ? "sel" : "") + '" aria-label="正しい">◯</button>' +
+          '<button type="button" data-i="' + i + '" data-v="0" class="' + (p === false ? "sel" : "") + '" aria-label="誤り">✕</button>' +
+        '</span>' +
+        '<div class="res ' + (ok ? "ok" : "ng") + '"><span class="mk">' + (ok ? "正解" : "不正解") + '</span>' +
+          (ok ? "" : "答えは " + label(q.answer) + "（選んだのは " + label(p) + "）") + '</div>' +
+      '</div>';
+    }).join("");
+    var sc = state.graded ? right + " / " + n : "　　 / " + n;
+    $("score").textContent = sc;
+    $("score-a").textContent = sc;
+    $("as").innerHTML = QUESTIONS.map(function (q, i) {
+      var p = state.picks[i], ok = p === q.answer;
+      var mk = state.graded ? '<span class="mk ' + (ok ? "ok" : "ng") + '">' + (ok ? "正解" : "不正解（選んだのは " + label(p) + "）") + '</span>' : "";
+      return '<div class="a' + (state.graded && !ok ? " wrong" : "") + '">' +
+        '<h2><span class="no">問' + (i + 1) + '</span>答え ' + label(q.answer) + mk + '</h2>' +
+        '<p class="stmt">' + esc(q.text) + '</p>' +
+        '<p>' + esc(q.why) + '</p>' +
+        '<p class="basis">根拠：' + esc(q.basis) + '</p>' +
+      '</div>';
+    }).join("");
+    $("check").textContent = state.graded ? "答え合わせ済み" : "答え合わせ";
+  }
+
+  $("qs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-i]");
+    if (!b || state.graded) return;
+    state.picks[+b.dataset.i] = b.dataset.v === "1";
+    save(); render();
+  });
+  function view(a) {
+    document.body.classList.toggle("show-a", a);
+    $("tab-q").classList.toggle("on", !a);
+    $("tab-a").classList.toggle("on", a);
+    window.scrollTo(0, 0);
+  }
+  $("tab-q").addEventListener("click", function () { view(false); });
+  $("tab-a").addEventListener("click", function () { view(true); });
+  $("check").addEventListener("click", function () {
+    var left = QUESTIONS.length - state.picks.filter(function (v) { return v === true || v === false; }).length;
+    if (!state.graded && left > 0 && !askedOnce) {
+      askedOnce = true;
+      $("check").textContent = "まだ " + left + " 問。もう一度押すと答え合わせ";
+      return;
+    }
+    state.graded = true; save(); render();
+  });
+  $("reset").addEventListener("click", function () {
+    state = { picks: [], graded: false }; askedOnce = false; save(); render(); view(false);
+  });
+  var cb = $("with-ans");
+  function apply() { document.body.classList.toggle("hide-answers", !cb.checked); }
+  cb.addEventListener("change", apply); apply();
+  $("print").addEventListener("click", function () { window.print(); });
+  render();
+})();
+</script>
+</body>
+</html>
