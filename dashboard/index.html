@@ -22,6 +22,9 @@
     --good: #0aac23;
     --serious: #f18a59;
     --warning: #fbb315;
+    --g-study: #338ced;
+    --g-cc: #e76624;
+    --g-jarvis: #00a888;
     --mono: "Cascadia Mono", "Consolas", "BIZ UDGothic", "BIZ UDゴシック", "Meiryo", "Menlo", monospace;
   }
   * { box-sizing: border-box; }
@@ -34,7 +37,7 @@
   a { color: inherit; }
   .app {
     height: 100vh; display: grid; gap: 10px; padding: 12px 14px 10px;
-    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   /* ---------- ヘッダー ---------- */
@@ -60,9 +63,16 @@
   .test-btn.off { background: var(--panel-2); color: var(--text-muted); border: 1px solid var(--line-2); pointer-events: none; }
 
   /* ---------- パネル ---------- */
-  .row { display: grid; gap: 10px; min-height: 0; }
-  .row-1 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
-  .row-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); }
+  /* 真ん中の上に動く部品マップ、そのまわりに 5つの欄 */
+  .board {
+    display: grid; gap: 10px; min-height: 0;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "score map  review"
+                         "neck  log  next";
+  }
+  .a-score { grid-area: score; } .a-map { grid-area: map; } .a-review { grid-area: review; }
+  .a-neck { grid-area: neck; } .a-log { grid-area: log; } .a-next { grid-area: next; }
   .panel {
     position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
     display: flex; flex-direction: column; min-height: 0; overflow: hidden;
@@ -132,9 +142,23 @@
   .mid { border: 1px dashed var(--accent); border-radius: 4px; padding: 6px 9px; margin-bottom: 7px; font-size: 12px; }
   .mid b { color: var(--accent); }
 
+  /* ---------- 部品マップ（動く図） ---------- */
+  .live { color: var(--good); font-weight: 700; font-size: 11px; letter-spacing: .06em; }
+  .live::before { content: "●"; margin-right: 5px; }
+  .legend { display: flex; gap: 10px; font-size: 11px; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .pb.mapb { padding: 6px 8px; overflow: hidden; }
+  .map { position: relative; height: 100%; min-height: 0; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map .lbl { font-family: var(--mono); font-size: 11px; fill: var(--text-primary); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .map .tag { font-family: var(--mono); font-size: 10.5px; fill: var(--text-primary); }
+  .map-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; color: var(--text-muted); font-size: 11px; pointer-events: none; }
+  .tip { position: fixed; z-index: 10; pointer-events: none; max-width: 320px; background: #1d2128; border: 1px solid var(--line-2); border-radius: 4px; padding: 7px 10px; font-size: 12px; box-shadow: 0 6px 20px #0008; display: none; }
+  .tip b { display: block; margin-bottom: 2px; }
+  .tip .m { color: var(--text-secondary); font-size: 11px; }
+
   /* ---------- 05 テスト記録 ---------- */
-  .tlog { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; height: 100%; }
-  .tlog > div { min-height: 0; overflow: auto; }
+  .tlog { display: grid; grid-template-rows: auto auto; gap: 10px; }
   details.rec { border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); margin-bottom: 7px; }
   details.rec[open] { border-color: var(--line-2); }
   details.rec summary { cursor: pointer; padding: 6px 10px; list-style: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
@@ -162,11 +186,10 @@
     .app { height: auto; grid-template-rows: none; }
     header { grid-template-columns: 1fr; gap: 10px; }
     .stats { flex-wrap: wrap; gap: 14px 20px; }
-    .row-1, .row-2 { grid-template-columns: 1fr; }
+    .board { grid-template-columns: 1fr; grid-template-rows: none;
+             grid-template-areas: "score" "neck" "review" "next" "log" "map"; }
     .pb { overflow: visible; }
-    .pb.clip { overflow: visible !important; }
-    .tlog { grid-template-columns: 1fr; height: auto; }
-    .tlog > div { overflow: visible; }
+    .a-map .map { height: 340px; }
   }
   @media (max-width: 520px) {
     .app { padding: 10px 8px; }
@@ -195,41 +218,57 @@
     </div>
   </header>
 
-  <div class="row row-1">
-    <section class="panel">
+  <div class="board">
+    <section class="panel a-score">
       <div class="ph"><span class="no">01</span><span class="name">最近の点数</span><span class="sub">左が古い・右が新しい</span><span class="right" id="sc-right"></span></div>
       <div class="pb"><table class="sc" id="sc"></table><p class="note" id="sc-note"></p></div>
     </section>
-    <section class="panel">
-      <div class="ph"><span class="no">02</span><span class="name">分析・ネック</span><span class="sub">どこで落とすか・何で補強するか</span></div>
-      <div class="pb"><div id="necks"></div><div class="h3">補強する順番</div><div id="fixes"></div></div>
+
+    <section class="panel a-map">
+      <div class="ph"><span class="name">TAKA-LAB MAP</span><span class="sub">Claude の部品と中のファイル</span>
+        <span class="right">
+          <span class="legend"><span><i style="background:var(--g-study)"></i>study</span><span><i style="background:var(--g-cc)"></i>claude-code</span><span><i style="background:var(--g-jarvis)"></i>jarvis</span></span>
+          <span class="live">ACTIVE</span>
+        </span></div>
+      <div class="pb mapb">
+        <div class="map" id="map">
+          <svg id="mapsvg" role="img" aria-label="taka-lab の部品マップ。真ん中が taka-lab、3つの枝の先に部品、点はファイル"></svg>
+          <div class="map-foot"><span>点 1つ ＝ 部品の中のファイル 1つ</span><span id="map-meta"></span></div>
+        </div>
+      </div>
     </section>
-    <section class="panel">
+
+    <section class="panel a-review">
       <div class="ph"><span class="no">03</span><span class="name">復習でやること</span><span class="sub">今日の分と、今見直すこと</span></div>
       <div class="pb"><div id="today-box"></div><div class="h3">今見直すこと</div><div id="review"></div></div>
     </section>
-  </div>
 
-  <div class="row row-2">
-    <section class="panel">
+    <section class="panel a-neck">
+      <div class="ph"><span class="no">02</span><span class="name">分析・ネック</span><span class="sub">どこで落とすか・何で補強するか</span></div>
+      <div class="pb"><div id="necks"></div><div class="h3">補強する順番</div><div id="fixes"></div></div>
+    </section>
+
+    <section class="panel a-log">
+      <div class="ph"><span class="no">05</span><span class="name">テスト記録</span><span class="sub">押すと開く ・ 自分の答え・自信・正誤・解説の要点と置き場</span><span class="right" id="t-count"></span></div>
+      <div class="pb">
+        <div class="tlog">
+          <div id="records"></div>
+          <div><div class="h3" style="margin-top:0">テスト（押すと問題・解説が開きます。印刷はテストの画面で）</div><div class="tlist" id="t-list"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel a-next">
       <div class="ph"><span class="no">04</span><span class="name">次の予習のポイント</span><span class="sub">次の講義と押さえどころ</span>
         <span class="right"><button class="edit-btn" id="exam-edit" type="button">試験日を変える</button></span></div>
       <div class="pb"><div id="mid"></div><div id="lectures"></div><p class="note" id="howto"></p></div>
-    </section>
-    <section class="panel">
-      <div class="ph"><span class="no">05</span><span class="name">テスト記録</span><span class="sub">押すと開く ・ 自分の答え・自信・正誤・解説の要点と置き場</span><span class="right" id="t-count"></span></div>
-      <div class="pb clip" style="overflow:hidden">
-        <div class="tlog">
-          <div id="records"></div>
-          <div><div class="k" style="margin-bottom:4px">テスト（押すと問題・解説が開きます。印刷はテストの画面で）</div><div class="tlist" id="t-list"></div></div>
-        </div>
-      </div>
     </section>
   </div>
 </div>
 
 <script src="board.js"></script>
 <script src="../tests/list.js"></script>
+<script src="map.js"></script>
 <script>
 /* 中身は board.js（掲示板）と ../tests/list.js（テスト一覧）にあります。ここは表示だけです。 */
 const B = window.TAKA_BOARD || {};
@@ -265,8 +304,8 @@ function drawHeader() {
     $("hdr-mid").textContent = ml >= 0 ? ml : "済";
     $("hdr-mid-date").textContent = ml >= 0 ? `日（${md(B.midterm.date)} ${B.midterm.goal}）` : "中間試験は済みました";
   }
-  // 部品マップは taka-lab をパソコンに保存したときだけ（見せる用のページには入れていません）
-  const lab = location.protocol === "file:" ? ` ・ <a href="lab.html">部品マップ・JARVIS</a>` : "";
+  // JARVIS の画面（lab.html）は taka-lab をパソコンに保存したときだけ（見せる用のページには入れていません）
+  const lab = location.protocol === "file:" ? ` ・ <a href="lab.html">JARVIS・部品の説明</a>` : "";
   $("updated").innerHTML = `更新 ${esc(B.updated || "—")} ・ ${esc(B.updatedBy || "")}${lab}`;
 }
 $("exam-edit").addEventListener("click", () => {
@@ -379,6 +418,7 @@ function drawTests() {
 
 tick(); setInterval(tick, 10000);
 drawHeader(); drawScores(); drawAnalysis(); drawReview(); drawNext(); drawRecords(); drawTests();
+if (window.TAKA_MAP) window.TAKA_MAP.draw();
 // 日付が変わったら「今日の分」や残り日数を更新
 let lastDay = ymd(new Date());
 setInterval(() => { const d = ymd(new Date()); if (d !== lastDay) { lastDay = d; drawHeader(); drawReview(); drawNext(); drawTests(); } }, 60 * 1000);
