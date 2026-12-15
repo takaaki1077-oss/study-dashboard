@@ -65,7 +65,7 @@
   /* ---------- パネル ---------- */
   /* 真ん中の上に動く部品マップ、そのまわりに 5つの欄 */
   .board {
-    display: grid; gap: 10px; min-height: 0;
+    position: relative; display: grid; gap: 14px; min-height: 0;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "score map  review"
@@ -73,6 +73,24 @@
   }
   .a-score { grid-area: score; } .a-map { grid-area: map; } .a-review { grid-area: review; }
   .a-neck { grid-area: neck; } .a-log { grid-area: log; } .a-next { grid-area: next; }
+
+  /* ---------- 欄どうしのつながり（ニューロン・シナプス） ---------- */
+  .syn { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+  .syn .ln { fill: none; stroke: var(--line-2); stroke-width: 1.4; transition: stroke .3s, stroke-opacity .3s; }
+  .syn .ln.main { stroke: #4a3a30; stroke-width: 1.8; }
+  .syn .ln.on { stroke: var(--accent); stroke-opacity: .85; }
+  .syn .ln.off { stroke-opacity: .25; }
+  .syn .node { fill: var(--panel); stroke: var(--line-2); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+  .syn .node.on { fill: var(--accent); stroke: var(--accent); }
+  .syn .pulse { fill: #ffd3b8; }
+  .panel { transition: box-shadow .5s ease, border-color .5s ease, opacity .3s; }
+  .panel.fire { border-color: #e7662499; box-shadow: 0 0 0 1px #e7662433, 0 0 18px #e7662433; transition: box-shadow .12s ease-out, border-color .12s; }
+  .board.focus .panel.lit { border-color: var(--accent); box-shadow: 0 0 0 1px #e7662455, 0 0 16px #e7662430; }
+  .board.focus .panel.dim { opacity: .82; }
+  .panel.fresh { animation: fresh 1.3s ease-in-out 3; border-color: var(--accent); }
+  @keyframes fresh { 0%, 100% { box-shadow: 0 0 0 1px #e7662440, 0 0 10px #e7662420; } 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 34px #e7662488; } }
+  .newtag { display: inline-block; background: var(--accent); color: var(--accent-ink); font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 3px; margin-left: 6px; }
+  .ph { cursor: default; }
   .panel {
     position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
     display: flex; flex-direction: column; min-height: 0; overflow: hidden;
@@ -190,6 +208,11 @@
              grid-template-areas: "score" "neck" "review" "next" "log" "map"; }
     .pb { overflow: visible; }
     .a-map .map { height: 340px; }
+    .syn { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel.fresh { animation: none; box-shadow: 0 0 0 2px var(--accent); }
+    .panel, .syn .ln, .syn .node { transition: none; }
   }
   @media (max-width: 520px) {
     .app { padding: 10px 8px; }
@@ -269,6 +292,7 @@
 <script src="board.js"></script>
 <script src="../tests/list.js"></script>
 <script src="map.js"></script>
+<script src="synapse.js"></script>
 <script>
 /* 中身は board.js（掲示板）と ../tests/list.js（テスト一覧）にあります。ここは表示だけです。 */
 const B = window.TAKA_BOARD || {};
@@ -419,6 +443,7 @@ function drawTests() {
 tick(); setInterval(tick, 10000);
 drawHeader(); drawScores(); drawAnalysis(); drawReview(); drawNext(); drawRecords(); drawTests();
 if (window.TAKA_MAP) window.TAKA_MAP.draw();
+if (window.TAKA_SYNAPSE) window.TAKA_SYNAPSE.start();
 // 日付が変わったら「今日の分」や残り日数を更新
 let lastDay = ymd(new Date());
 setInterval(() => { const d = ymd(new Date()); if (d !== lastDay) { lastDay = d; drawHeader(); drawReview(); drawNext(); drawTests(); } }, 60 * 1000);
